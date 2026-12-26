@@ -38,7 +38,7 @@ export const homeRefund = o => { const r = {}; for (let n = 2; n <= levelOf(o); 
 // mixed into the Valley scene
 export const homeMethods = {
   // The upstairs sits behind a sleeping cat and the front wall sits before them, so bigger boxes are two sprites.
-  dressBox(e) { const n = levelOf(e.o); if (n < 2) return; e.im.setDepth(e.im.depth - 2); e.front = this.add.image(e.im.x, e.im.y, 'a', `box${n}f`).setOrigin(.5, 1).setDepth(e.im.depth + 2); },
+  dressBox(e) { const n = levelOf(e.o); if (n < 2) return; e.im.setDepth(e.im.depth - 2); e.front = this.add.image(e.im.x, e.im.y, 'a', this.fr(`box${n}f`)).setOrigin(.5, 1).setDepth(e.im.depth + 2); },
   async useBox(o) {
     const id = ownerOf(o); this.face(o.x * T + 8, o.y * T + 8); if (!id) return say('shwimp', ['An empty box. If it fits, someone sits.', 'They’ll come. They always come.']);
     const lv = levelOf(o), next = HOMES[lv + 1], who = CATS[id].name; if (!next) return say('shwimp', [`${who}’s deluxe box. It has a chimney. Mine doesn’t have a chimney.`]);

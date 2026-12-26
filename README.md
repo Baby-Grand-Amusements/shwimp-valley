@@ -14,6 +14,8 @@ Swat shrimp out of a frozen pond, grow shrimp trees by purring at them, house st
 | **Build a village** out of cardboard, mostly | **Swat shrimp.** Timing is everything. Patience is optional. |
 | ![Shwimp on a cardboard throne with eight cats in attendance](docs/images/castle.jpg) | ![Fireworks in the shape of Shwimp's face over a crowd of cats](docs/images/fireworks.jpg) |
 | **Hold court** in a castle you furnish yourself | **Stay up for New Year's Eve.** Six rockets were approved. |
+| ![The pond in spring with a wooden dock, cats fishing from it](docs/images/spring.jpg) | ![Shwimp, Catherine and eight cats around a checkered blanket](docs/images/picnic.jpg) |
+| **Nap until spring.** The snow leaves on its own. | **Host a picnic.** It counts as a meeting. |
 
 ## Play
 
@@ -55,6 +57,7 @@ Plain JavaScript modules and [Phaser 4](https://phaser.io), with no framework an
 | `src/castle.js` | Inside the castle: furniture, the throne, cats dropping by |
 | `src/favors.js` | The two favors each stray asks for |
 | `src/newyear.js` | New Year's Eve and the fireworks |
+| `src/spring.js` | The thaw, flowers, butterflies and the picnic |
 | `src/ui.js` | Menus, dialogue, the notebook, the office laptop |
 | `src/audio.js` | The synth, songs and sound effects |
 | `src/state.js` | Save data and the calendar |

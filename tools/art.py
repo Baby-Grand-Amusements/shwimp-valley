@@ -442,10 +442,10 @@ for n, im in items:
     pos[n] = (x+1, y+1); x += im.width+2; rowh = max(rowh, im.height+2)
 at = Image.new('RGBA', (W, y+rowh), (0, 0, 0, 0))
 for n, im in items: at.paste(im, pos[n])
-at.save(f'{ROOT}/atlas.png', optimize=True); g.save(f'{ROOT}/ground.png', optimize=True); room.save(f'{ROOT}/room.png', optimize=True); swap.hall().save(f'{ROOT}/castle.png', optimize=True)
+at.save(f'{ROOT}/atlas.png', optimize=True); g.save(f'{ROOT}/ground.png', optimize=True); room.save(f'{ROOT}/room.png', optimize=True); swap.fit(f'{swap.ART}/new/ground-spring.png', g.size).convert('RGB').save(f'{ROOT}/ground-spring.png', optimize=True); swap.hall().save(f'{ROOT}/castle.png', optimize=True)
 fr = {n: dict(frame=dict(x=pos[n][0], y=pos[n][1], w=im.width, h=im.height), rotated=False, trimmed=False, spriteSourceSize=dict(x=0, y=0, w=im.width, h=im.height), sourceSize=dict(w=im.width, h=im.height)) for n, im in A.items()}
 rowstr = lambda m: [''.join(map(str, r)) for r in m]
-json.dump(dict(atlas=dict(frames=fr, meta=dict(image='atlas.png', size=dict(w=at.width, h=at.height), scale='1')), map=dict(w=TW, h=TH, solid=rowstr(solid), kind=rowstr(kind), props=[{k: v for k, v in p.items() if v is not None} for p in props], holes=HOLES, keys=KEYS, room=dict(w=RW, h=RH, solid=rowstr(rsolid), props=rprops))), open(f'{ROOT}/world.json', 'w'), separators=(',', ':'))
+json.dump(dict(atlas=dict(frames=fr, meta=dict(image='atlas.png', size=dict(w=at.width, h=at.height), scale='1')), map=dict(w=TW, h=TH, solid=rowstr(solid), kind=rowstr(kind), props=[{k: v for k, v in p.items() if v is not None} for p in props], holes=HOLES, deck=swap.DECK, keys=KEYS, room=dict(w=RW, h=RH, solid=rowstr(rsolid), props=rprops))), open(f'{ROOT}/world.json', 'w'), separators=(',', ':'))
 print('atlas', at.size, 'frames', len(A), 'props', len(props))
 
 import snaps  # restage the scrapbook snapshots with whatever art is in now
