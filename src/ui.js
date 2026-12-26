@@ -2,7 +2,8 @@ import { S, can, dateOf, clock, pref } from './state.js';
 import { BUILD, FURN, CATS, JOBS, HATS, CARDS, HOMES, QUESTS, REVIEWS, cozy, residents } from './data.js';
 import { sfx, vol, setVol } from './audio.js';
 import { homeLine, homeLevel } from './homes.js';
-import { isEve, eveNews } from './newyear.js';
+import { isEve } from './newyear.js';
+import { isSpring, seasonNews, springGoal } from './spring.js';
 import { openFavors, favorLine } from './favors.js';
 
 const root = document.getElementById('ui');
@@ -11,6 +12,7 @@ let sheet, frames, src, hooks = {}, stack = 0;
 export const ui = { get busy() { return stack > 0; }, touch: matchMedia('(pointer: coarse)').matches };
 const cache = {};
 export function icon(f, crop) {
+  if (started && isSpring() && frames[f + '-g']) f += '-g';
   const k = f + (crop || ''); if (cache[k]) return cache[k]; const r = frames[f]?.frame; if (!r) return '';
   const c = document.createElement('canvas'), [x, y, w, h] = crop || [0, 0, r.w, r.h]; c.width = w; c.height = h; c.getContext('2d').drawImage(sheet, r.x + x, r.y + y, w, h, 0, 0, w, h); return cache[k] = c.toDataURL();
 }
@@ -29,6 +31,8 @@ const hud = el('div'); hud.id = 'hud'; hud.hidden = true; let started = false;
 hud.innerHTML = `<div id="when" class="box"><b></b><span></span><div id="en" title="Energy"><i></i></div></div><div id="bag" class="box"></div><div id="quest" class="box"></div><div id="toasts" aria-live="polite"></div><button id="prompt" class="box" hidden></button><div id="dock"></div>`;
 const q = s => hud.querySelector(s); let lastBag = '', lastQ = '', lastP = '';
 export function hudOn() { started = true; hud.hidden = stack > 0; refresh(); }
+let newsDay = 0, newsText = ''; // some mornings have more than one thing to say, so pick once a day
+function news() { const k = S.day + '/' + !!S.flags.picnic; if (newsDay !== k) { newsDay = k; newsText = seasonNews(); } return newsText && newsText + ' '; }
 export function refresh() {
   if (!started) return; const d = dateOf();
   q('#when b').textContent = d.label + (d.again ? '*' : ''); q('#when span').textContent = clock(); q('#en i').style.width = S.energy + '%'; q('#en i').style.background = S.energy < 25 ? '#fb694e' : '#5cb95e';
@@ -37,7 +41,8 @@ export function refresh() {
   const Q = QUESTS[S.q]; let h;
   if (S.flags.party === S.day) h = '<b>Merry Christmas!</b><p>Everyone is at the big tree. Catherine too. She has something behind her back.</p>';
   else if (isEve()) h = `<b>New Year’s Eve</b><p>${S.min >= 1440 ? 'It’s midnight. Send up some rockets!' : S.min < 1200 ? 'The rockets in the plaza are not to be lit before eight.' : 'Everyone’s in the plaza. Light the fuse!'}</p>`;
-  else if (!Q) h = `<b>Free play</b><p>${eveNews() ? eveNews() + ' ' : ''}${S.cards.length} of ${Object.keys(CARDS).length} scrapbook pages. No deadlines. Nap wherever.</p>`;
+  else if (!Q && springGoal()) h = springGoal();
+  else if (!Q) h = `<b>Free play</b><p>${news()}${S.cards.length} of ${Object.keys(CARDS).length} scrapbook pages. No deadlines. Nap wherever.</p>`;
   else if (!S.asked) h = '<b>New idea!</b><p>Go pitch it to Catherine at ShrimpWorks HQ.</p>';
   else { const n = Q.need(S), all = n.every(([, a, b]) => a >= b); h = `<b>${Q.title}</b>` + n.map(([l, a, b]) => `<div class="${a >= b ? 'done' : ''}"><span>${l}</span><span>${Math.min(a, b)}/${b}</span></div>`).join('') + `<p>${all ? 'Done! Report to Catherine at HQ.' : Q.tip}</p>`; }
   if (h !== lastQ) q('#quest').innerHTML = lastQ = h;

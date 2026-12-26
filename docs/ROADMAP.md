@@ -1,6 +1,6 @@
 # Shwimp Valley: what to make next
 
-**Status, December 25:** Part 1 is done and in the game. All 73 Part 2 files have arrived in `art/new/`. Portraits, action poses, working cats, logo and icon are in the game, and so are the favors, box upgrades, the walk-in castle and the New Year fireworks (ideas 1 to 5, 7, and half of 6).
+**Status, December 25:** Part 1 is done and in the game. All 73 Part 2 files have arrived in `art/new/`. Portraits, action poses, working cats, logo and icon are in the game, and so are the favors, box upgrades, the walk-in castle, the New Year fireworks and spring (all seven ideas in Part 3).
 
 This list has three parts:
 
@@ -107,7 +107,7 @@ One pose per job for each of the eight strays, so you can tell at a glance what 
 | 3 | **Done.** Box upgrades: happy cats ask for a nicer box | | |
 | 4 | **Done.** Two favors from each stray, with scrapbook pages as rewards | | |
 | 5 | **Done.** Walk into the castle and decorate it. The cat tower, tunnel, statue, blanket, bowl and string lights (group D) live in here too | | |
-| 6 | Life after Christmas: New Year fireworks, then the thaw and a spring goal | F | Large |
+| 6 | **Done.** Life after Christmas: New Year fireworks, then the thaw and a spring picnic | | |
 | 7 | **Done.** Logo on the title screen and tab icon. `cover.png` is saved for when the game has a public page | | |
 
-Next up: spring, the other half of 6. It needs snow-free versions of 16 props first, each with `-g` at the end of its name: hq, home, castle, castle0, mail, sign, fence, lantern, post, bush, bush2, rock, log, hole, lightpole, box3. Same sizes as the snowy ones.
+Everything on this list is built. Next up: a public page.

@@ -52,7 +52,7 @@ def poses(A):
     for b, s in dict(banner=(16, 32), ballpit=(48, 28), tower=(28, 44), blanket=(28, 16), tunnel=(36, 20), bowl=(16, 12), lightpole=(16, 32), statue=(24, 36), trophy=(14, 18), cthrone=(40, 44)).items():
         p = f'{ART}/new/{b}.png'; A[b] = hard((os.path.exists(p) and fit(p, s)) or Image.new('RGBA', s, '#d9a05f'))
     im = A['ballpit']; f = Image.new('RGBA', im.size); lo = im.crop((0, 15, 48, 28)); lo.putalpha(lo.getchannel('A').point(lambda a: 255 if a == 255 else 0)); f.paste(lo, (0, 15)); A['ballpitf'] = f
-    party(A)
+    party(A); spring(A)
     print(f'  added {n} poses')
 
 def draw(rows, pal):
@@ -72,6 +72,50 @@ def party(A):
     im.alpha_composite(box.crop((0, 12, 28, 24)), (0, 18)); A['rockets'] = im
     for i in range(5):
         p = f'{ART}/new/firework{i}.png'; A[f'firework{i}'] = hard((os.path.exists(p) and fit(p, (48, 48))) or Image.new('RGBA', (48, 48)))
+
+# The dock that replaces walking on the ice: every tile you can stand on. The two holes in it are where the shrimp are.
+DECK = [(x, 30) for x in range(39, 47) if x != 44] + [(x, 31) for x in range(39, 51)] + [(48, 32), (50, 32)]
+
+def spring(A):
+    """The same props without snow (art/new/*-g.png), plus the dock, a flower bud, the picnic blanket and a flower crown."""
+    for p in sorted(glob.glob(f'{ART}/new/*-g.png')):
+        n = os.path.basename(p)[:-4]; im = n[:-2] in A and fit(p, A[n[:-2]].size)
+        if im: A[n] = hard(im)
+    if 'lightpole-g' in A: A['lightpole'] = A.pop('lightpole-g')  # only ever used indoors
+    if 'box3-g' in A:
+        im = A['box3-g']; f = Image.new('RGBA', im.size); f.paste(im.crop((2, 12, 30, 36)), (2, 12), A['box'].getchannel('A').point(lambda a: 255 if a == 255 else 0)); A['box3f-g'] = f
+    for i in range(3): A[f'flower{i}'] = one(f'flower{i}', (12, 12))
+    for i in range(2): A[f'butterfly{i}'] = one(f'butterfly{i}', (9, 8))
+    G = dict(K='#381c13', D='#1f7a6c', L='#4fae7a', P='#ffb0a0', R='#fb694e', Y='#ffd34a', W='#fff6e6')
+    A['bud'] = draw(['............', '............', '............', '............', '.....KK.....', '....KPPK....', '....KDDK....', '.KK..KK..KK.', 'KLLK.KD.KLLK', '.KDLKKDKLDK.', '..KKDDDDKK..', '....KKKK....'], G)
+    A['hat_flower'] = draw(['...K...KK...K...', '..KWK.KRRK.KPK..', '.KWYWKRYYRKPYPK.', 'KDKWKDKRRKDKPKDK', '.KDDDDDKKDDDDDK.', '..KKKKK..KKKKK..'], G)
+    # dock: boards running north to south, a dark front edge, and posts going down into the water
+    x0, y0 = min(x for x, _ in DECK), min(y for _, y in DECK); w, h = max(x for x, _ in DECK)-x0+1, max(y for _, y in DECK)-y0+1; im = Image.new('RGBA', (w*16, h*16+7)); on = lambda x, y: (x, y) in DECK
+    k, a, b, c, e = (56, 28, 19, 255), (201, 143, 90, 255), (217, 162, 99, 255), (138, 90, 53, 255), (90, 50, 31, 255)
+    for tx, ty in DECK:
+        X, Y = (tx-x0)*16, (ty-y0)*16
+        for j in range(16):
+            for i in range(16): im.putpixel((X+i, Y+j), c if i % 4 == 3 else e if (j == (tx*5+i//4*7) % 13+1 and i % 4 == 1) else b if i % 4 == 0 else a)
+        if not on(tx, ty-1): [im.putpixel((X+i, Y), k) for i in range(16)]
+        if not on(tx-1, ty): [im.putpixel((X, Y+j), k) for j in range(16)]
+        if not on(tx+1, ty): [im.putpixel((X+15, Y+j), k) for j in range(16)]
+        if not on(tx, ty+1):
+            for i in range(16):
+                im.putpixel((X+i, Y+15), k)
+                for j in range(3): im.putpixel((X+i, Y+16+j), e)
+                im.putpixel((X+i, Y+19), k)
+            for i in range(6, 10):
+                for j in range(20, 23): im.putpixel((X+i, Y+j), k if i in (6, 9) or j == 22 else c)
+    A['deck'] = im
+    # picnic blanket seen from slightly above, with lunch on it
+    q = Image.new('RGBA', (68, 40))
+    for y in range(40):
+        for x in range(68):
+            edge = x in (0, 67) or y in (0, 39); s = (x//6+y//6) % 2; q.putpixel((x, y), k if edge else (255, 246, 230, 255) if x in (1, 66) or y in (1, 38) else (251, 105, 78, 255) if s else (255, 226, 205, 255))
+    for n, x, y in (('bowl', 26, 12), ('shrimp', 9, 7), ('shrimp', 46, 8), ('shrimp', 14, 23), ('shrimp', 43, 24), ('flower1', 30, 25), ('gshrimp', 55, 16)): q.alpha_composite(A[n], (x, y))
+    A['picnic'] = q
+
+def one(n, s): p = f'{ART}/new/{n}.png'; return hard((os.path.exists(p) and fit(p, s)) or Image.new('RGBA', s))
 
 def hall():
     p = f'{ART}/new/castle-room.png'; return ((os.path.exists(p) and fit(p, (288, 192))) or Image.new('RGBA', (288, 192), '#d9a05f')).convert('RGB')

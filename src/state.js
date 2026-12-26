@@ -20,7 +20,7 @@ export const spend = cost => Object.entries(cost).forEach(([k, v]) => { S[k] -= 
 export function dateOf(day = S.day) {
   const d = 17 + day;
   if (!S.flags.xmas) return { d: Math.min(d, 24), again: d > 24, label: 'Dec ' + Math.min(d, 24) };
-  const n = 25 + (S.day - S.flags.xmas); const t = new Date(2026, 11, n);
+  const sp = S.flags.spring, n = sp ? 100 + S.day - sp : 25 + (S.day - S.flags.xmas), t = sp ? new Date(2027, 2, 1 + S.day - sp) : new Date(2026, 11, n);
   return { d: n, label: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][t.getMonth()] + ' ' + t.getDate() };
 }
 export function clock(m = S.min) { const h = Math.floor(m / 60) % 24, mm = Math.floor(m % 60 / 10) * 10; return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; }

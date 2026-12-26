@@ -2,7 +2,7 @@
 import json, os
 from PIL import Image, ImageDraw
 A = os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'); F = json.load(open(f'{A}/world.json'))['atlas']['frames']
-AT = Image.open(f'{A}/atlas.png').convert('RGBA'); GR = Image.open(f'{A}/ground.png').convert('RGBA'); N = 56
+AT = Image.open(f'{A}/atlas.png').convert('RGBA'); GR = Image.open(f'{A}/ground.png').convert('RGBA'); SP = Image.open(f'{A}/ground-spring.png').convert('RGBA'); N = 56
 
 def spr(n, flip=False, rot=0):
     q = F[n]['frame']; im = AT.crop((q['x'], q['y'], q['x']+q['w'], q['y']+q['h']))
@@ -10,7 +10,7 @@ def spr(n, flip=False, rot=0):
     return im.rotate(rot, Image.NEAREST, expand=True) if rot else im
 
 class Snap:
-    def __init__(s, gx, gy): s.im = GR.crop((gx, gy, gx+N, gy+N)); s.d = ImageDraw.Draw(s.im)
+    def __init__(s, gx, gy, g=GR): s.im = g.crop((gx, gy, gx+N, gy+N)); s.d = ImageDraw.Draw(s.im)
     def put(s, n, x, y, **k):  # x, y = bottom centre
         im = spr(n, **k); s.im.alpha_composite(Image.new('RGBA', s.im.size), (0, 0)); layer = Image.new('RGBA', s.im.size); layer.paste(im, (x-im.width//2, y-im.height)); s.im.alpha_composite(layer); return s
     def cat(s, n, x, y, hat=None, **k):  # x, y = where the paws are
@@ -51,6 +51,9 @@ def run():
     s = Snap(*SNOW); s.im = Image.open(f'{A}/castle.png').convert('RGBA').crop((116, 20, 116+N, 20+N)); s.put('banner', 7, 18).put('banner', 49, 18).put('cthrone', 28, 38).cat('shwimp_sit', 28, 26, 'crown').cat('waffles_u0', 12, 53).cat('nugget_u0', 28, 54).cat('reginald_u0', 44, 53).put('heart', 10, 27).save('castle')
     s = Snap(396, 300)
     for n, x, y in (('waffles_u0', 8, 46), ('biscuit_u0', 48, 46), ('mochi_purr', 51, 56), ('nugget_z0', 9, 55)): s.cat(n, x, y)
-    s.cat('shwimp_u0', 23, 53, 'party').cat('catherine_u0', 35, 53).night([(28, 52, 38)], .8); s.put('firework3', 28, 37).put('firework1', 4, 32).put('firework1', 53, 26); s.px('#ffe37a', (10, 22), (46, 3), (3, 3)).px('#ff8f80', (50, 20), (8, 3)).save('newyear'); print('snapshots', 12)
+    s.cat('shwimp_u0', 23, 53, 'party').cat('catherine_u0', 35, 53).night([(28, 52, 38)], .8); s.put('firework3', 28, 37).put('firework1', 4, 32).put('firework1', 53, 26); s.px('#ffe37a', (10, 22), (46, 3), (3, 3)).px('#ff8f80', (50, 20), (8, 3)).save('newyear')
+    s = Snap(250, 330, SP).put('pine1-g', 8, 26).put('pine1-g', 50, 24).put('pine0-g', 28, 20); s.im.alpha_composite(spr('picnic').crop((0, 0, 56, 26)), (0, 30))
+    for n, x, y in (('biscuit_purr', 12, 33), ('nugget_sit', 45, 33), ('mochi_z0', 47, 53)): s.cat(n, x, y)
+    s.cat('shwimp_sit', 18, 51, 'flower').cat('catherine_purr', 29, 32).put('butterfly0', 30, 12).put('flower0', 3, 54).save('picnic'); print('snapshots', 13)
 if __name__ == '__main__': run()
 else: run()

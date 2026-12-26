@@ -13,6 +13,7 @@ export const BUILD = [
   { id: 'gift1', name: 'Mystery gift', cost: { card: 2 }, icon: 'gift1', cozy: 2, need: 'boxes', text: 'The box is the gift.' },
   { id: 'fire', name: 'Campfire', cost: { twig: 6 }, icon: 'fire', cozy: 4, need: 'boxes', text: 'Cats gather here at night to judge you.', light: 64 },
   { id: 'rockets', name: 'Box of rockets', cost: { card: 2, twig: 1, shrimp: 1 }, icon: 'rockets', cozy: 2, need: 'rockets', text: 'Six a night, after dark. Refills by morning. Don’t ask how.' },
+  { id: 'flower', name: 'Flower', cost: { twig: 1 }, icon: 'flower0', cozy: 1, need: 'flowers', text: 'Plant it, purr at it, sniff it. In that order.' },
   { id: 'fence', name: 'Fence', cost: { twig: 1 }, icon: 'fence', cozy: 0, need: 'boxes', text: 'Keeps nothing out. It is a fence and we are cats.' },
 ];
 // Castle furniture. `w` is how many tiles wide a piece stands; `wall` pieces hang instead.
@@ -84,7 +85,7 @@ export const CAT_ORDER = Object.keys(CATS);
 export const HATS = {
   santa: ['Santa hat', 'Check the mailbox on day one'], shrimp: ['Shrimp, asleep', 'Swat a golden shrimp'], elf: ['Sock elf', 'Five hearts with Biscuit'],
   bow: ['Hand-sewn bow', 'Five hearts with Mochi'], box: ['Tiny box', 'Five hearts with Pickles'], top: ['Doctorate', 'Five hearts with Professor Beans'],
-  antlers: ['Quiet antlers', 'Five hearts with Waffles'], halo: ['Borrowed halo', 'Five hearts with Void'], crown: ['Pond crown', 'Five hearts with Sir Reginald'], party: ['Party hat', 'Stay up on New Year’s Eve'],
+  antlers: ['Quiet antlers', 'Five hearts with Waffles'], halo: ['Borrowed halo', 'Five hearts with Void'], crown: ['Pond crown', 'Five hearts with Sir Reginald'], party: ['Party hat', 'Stay up on New Year’s Eve'], flower: ['Flower crown', 'Host the spring picnic'],
 };
 
 // scrapbook: [title, caption, hint]
@@ -127,6 +128,7 @@ export const CARDS = {
   'snap-nugget': ['Truck', 'Licensed, insured, eleven weeks old.', 'Do two favors for Nugget.'],
   'snap-home': ['Upstairs, downstairs', 'It has a chimney. The mortgage is one shrimp.', 'Build a stray a deluxe box.'],
   'snap-castle': ['The court of Shwimp', 'First decree: more shrimp. Second decree: see first decree.', 'Hold court in the castle with three cats watching.'],
+  'snap-picnic': ['The quarterly outdoor meeting', 'No agenda. No minutes. One blanket.', 'Host the spring picnic.'],
   'snap-newyear': ['Five, four, shrimp', 'Midnight. Nobody was asleep. Except Nugget.', 'Light the fuse on New Year’s Eve.'],
   'snap-family': ['The whole box district', 'Everyone looked at the camera except everyone.', 'Do every favor for every cat.'],
   'shwimp': ['Portrait of the artist', 'Oil on canvas. Shrimp on head.', 'Fill every other page.'],
@@ -180,9 +182,9 @@ export function cozy(s) {
 }
 
 export const SIGNS = {
-  sign_farm: ['SHRIMP FARM (PROPOSED)', 'Lovely open dirt. Well, snow. Dirt is under there somewhere.'],
+  sign_farm: ['SHRIMP FARM (PROPOSED)', 'Lovely open dirt. Well, snow. Dirt is under there somewhere.', 'Lovely open dirt. We found it. It was under there.'],
   sign_boxes: ['BOX DISTRICT', 'No dogs. No vacuums. Cucumbers by permit only.'],
-  sign_pond: ['POND', 'Ice is slippery. The shrimp know this. The shrimp are counting on this.'],
+  sign_pond: ['POND', 'Ice is slippery. The shrimp know this. The shrimp are counting on this.', 'Water is wet. Please use the dock. The shrimp voted against the dock.'],
   sign_woods: ['WHISPERING WOODS', 'Trees may be scratched once daily. Please take turns.'],
   sign_spring: ['HOT SPRING', 'It is a bath. We are cats. Admire from a distance.'],
 };
