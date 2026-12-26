@@ -111,3 +111,34 @@ One pose per job for each of the eight strays, so you can tell at a glance what 
 | 7 | **Done.** Logo on the title screen and tab icon. `cover.png` is saved for when the game has a public page | | |
 
 Everything on this list is built, and the game is online.
+
+## Part 4: borrow from more than one shelf
+
+The valley leans on farm and life sims. The night market is the first step away from that: every traveler brings a different kind of classic game with them.
+
+| # | Idea | In the spirit of | Size |
+| --- | --- | --- | --- |
+| 1 | **Done.** Night market: a different odd visitor every third evening, rare things, gossip | Animal Crossing | |
+| 2 | **Done.** Lucky's machine: seven one-button games that keep speeding up | WarioWare | |
+| 3 | **Done.** Gerald's standoff: read his tell, pick a move | Pokémon, EarthBound | |
+| 4 | **Under the castle:** a small dungeon of six to eight rooms made of boxes. Push crates, light lamps, find a key, meet the vacuum | Zelda | Large |
+| 5 | **Rooftop run:** a side-scrolling level across the rooftops at night, bouncing off awnings | Mario, Kirby | Medium |
+| 6 | **The odd trade:** one useless sock, traded cat by cat until it becomes something great | Zelda | Small |
+| 7 | **Bug and fish book:** things to catch by season and time of day, with Professor Beans getting facts wrong | Animal Crossing, Pokémon | Medium |
+
+### Art for the night market
+
+All of this is in the game now, drawn by `tools/market.py`. A file with the same name in `art/new/` replaces it. Most useful first:
+
+| File | Size | What |
+| --- | --- | --- |
+| `face-lucky` `face-gerald` `face-marge` | 512x512 or larger | Portraits in the same style as the other faces. Lucky: raccoon, coral scarf, up to something. Gerald: pigeon, intense orange eye. Marge: ancient turtle, thick glasses |
+| `lucky` `lucky1` | 28x24 | Raccoon facing the viewer, eyes open and mid-blink |
+| `gerald` `marge` | 28x24 | Side view facing left, feet on the bottom row |
+| `stall` `stallf` | 60x58 each | Stall in two layers. `stall` is the dark inside, `stallf` is the posts, counter, wheels and striped awning. Leave the opening clear, from about 17 to 40 px down |
+| `arcade` | 24x36 | Arcade cabinet with a green screen |
+| `gramophone` `tank` | 28x32, 32x28 | Gramophone. Fish tank with one shrimp in it |
+| `moonlamp` `cuckoo` | 16x28, 16x30 | Crescent moon lamp. Wall clock with a small bird door |
+| `gnome` `pinwheel0` `pinwheel1` | 16x26 | Garden gnome. Pinwheel, two frames |
+| `hat_cone` `hat_nest` `hat_lily` | 12x13, 16x9, 16x9 | Traffic cone, nest with two eggs, lily pad with a flower |
+| `sack` `tea` | 16x16, 16x14 | Sack with a question mark, steaming mug |

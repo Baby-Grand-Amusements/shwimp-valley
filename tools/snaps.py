@@ -54,6 +54,14 @@ def run():
     s.cat('shwimp_u0', 23, 53, 'party').cat('catherine_u0', 35, 53).night([(28, 52, 38)], .8); s.put('firework3', 28, 37).put('firework1', 4, 32).put('firework1', 53, 26); s.px('#ffe37a', (10, 22), (46, 3), (3, 3)).px('#ff8f80', (50, 20), (8, 3)).save('newyear')
     s = Snap(250, 330, SP).put('pine1-g', 8, 26).put('pine1-g', 50, 24).put('pine0-g', 28, 20); s.im.alpha_composite(spr('picnic').crop((0, 0, 56, 26)), (0, 30))
     for n, x, y in (('biscuit_purr', 12, 33), ('nugget_sit', 45, 33), ('mochi_z0', 47, 53)): s.cat(n, x, y)
-    s.cat('shwimp_sit', 18, 51, 'flower').cat('catherine_purr', 29, 32).put('butterfly0', 30, 12).put('flower0', 3, 54).save('picnic'); print('snapshots', 13)
+    s.cat('shwimp_sit', 18, 51, 'flower').cat('catherine_purr', 29, 32).put('butterfly0', 30, 12).put('flower0', 3, 54).save('picnic')
+    s = Snap(*SNOW).put('stall', 28, 44).put('marge', 27, 32).put('stallf', 28, 44)  # the night market
+    s.cat('shwimp_u0', 20, 53).cat('nugget_u0', 34, 54).cat('mochi_sit', 49, 53).night([(28, 30, 34), (28, 50, 22)], .7); s.px('#ffe37a', (3, 4), (52, 7)).save('market')
+    s = Snap(*SNOW).put('arcade', 45, 36).cat('lucky', 32, 44).cat('shwimp_purr', 13, 45); s.d.ellipse((4, 47, 23, 52), fill='#7d86a6', outline='#381c13'); s.d.ellipse((8, 48, 19, 50), fill='#b4bbcc'); s.night([(44, 26, 24), (22, 42, 24)], .6); s.put('heart', 23, 24).save('lucky')
+    s = Snap(*SNOW)
+    for x, h in ((4, 14), (13, 22), (24, 17), (34, 26), (45, 19), (53, 12)):  # the city, a long way off
+        s.d.rectangle((x-5, 26-h, x+4, 26), fill='#5a6790'); s.px('#ffe37a', *[(x-3+i*3, 26-h+3+j*4) for i in range(2) for j in range(h//5) if (i+j+x) % 3])
+    s.cat('gerald', 18, 45).cat('shwimp_sit', 41, 45, 'nest').night([(28, 40, 34)], .45); s.put('note', 29, 24).save('gerald')
+    s = Snap(*POND).cat('marge', 17, 40).cat('shwimp_z0', 41, 41).put('tea', 29, 52).night([(28, 38, 28)], .62); s.d.ellipse((40, 3, 50, 13), fill='#ffe9a0'); s.d.ellipse((37, 1, 46, 11), fill=s.im.getpixel((34, 4))); s.px('#fff0bd', (6, 5), (19, 9), (27, 4), (10, 15), (53, 19)).put('zzz', 50, 32).save('marge'); print('snapshots', 17)
 if __name__ == '__main__': run()
 else: run()
