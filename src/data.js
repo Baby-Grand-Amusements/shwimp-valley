@@ -14,6 +14,8 @@ export const BUILD = [
   { id: 'fire', name: 'Campfire', cost: { twig: 6 }, icon: 'fire', cozy: 4, need: 'boxes', text: 'Cats gather here at night to judge you.', light: 64 },
   { id: 'rockets', name: 'Box of rockets', cost: { card: 2, twig: 1, shrimp: 1 }, icon: 'rockets', cozy: 2, need: 'rockets', text: 'Six a night, after dark. Refills by morning. Don’t ask how.' },
   { id: 'flower', name: 'Flower', cost: { twig: 1 }, icon: 'flower0', cozy: 1, need: 'flowers', text: 'Plant it, purr at it, sniff it. In that order.' },
+  { id: 'gnome', name: 'Shrimp gnome', rare: 1, cost: {}, icon: 'gnome', cozy: 3, text: 'He knows something. He’s waiting for you to ask.' },
+  { id: 'pinwheel', name: 'Pinwheel', rare: 1, cost: {}, icon: 'pinwheel0', cozy: 3, text: 'Goes round. That’s all of it. That’s plenty.' },
   { id: 'fence', name: 'Fence', cost: { twig: 1 }, icon: 'fence', cozy: 0, need: 'boxes', text: 'Keeps nothing out. It is a fence and we are cats.' },
 ];
 // Castle furniture. `w` is how many tiles wide a piece stands; `wall` pieces hang instead.
@@ -27,8 +29,13 @@ export const FURN = [
   { id: 'lightpole', name: 'String lights', cost: { twig: 4, card: 1 }, w: 1, cozy: 2, text: 'Glows in the evening. Do not eat.', light: 46 },
   { id: 'statue', name: 'Heroic shrimp', cost: { twig: 8, shrimp: 6 }, w: 1, cozy: 3, text: 'He gave everything. Mostly to Shwimp.' },
   { id: 'trophy', name: 'Trophy', cost: { shrimp: 5 }, w: 1, cozy: 2, text: 'For being Shwimp. Undefeated.' },
+  { id: 'arcade', name: 'Fun machine', rare: 1, cost: {}, w: 2, cozy: 5, text: 'Lucky’s arcade machine, retired. Free plays forever.', light: 34 },
+  { id: 'gramophone', name: 'Gramophone', rare: 1, cost: {}, w: 2, cozy: 5, text: 'Every song in the valley, whenever you like.' },
+  { id: 'tank', name: 'Terrence', rare: 1, cost: {}, w: 2, cozy: 5, text: 'A shrimp. Not food. He has a name now, so that’s that.' },
+  { id: 'cuckoo', name: 'Cuckoo clock', rare: 1, cost: {}, w: 1, wall: 1, cozy: 4, text: 'Gerald says the bird inside is his cousin.' },
+  { id: 'moonlamp', name: 'Moon lamp', rare: 1, cost: {}, w: 1, cozy: 4, text: 'A bit of moon. Void has been informed.', light: 64 },
   { id: 'cthrone', name: 'Cardboard throne', cost: { card: 6, twig: 4 }, w: 2, cozy: 3, text: 'A spare. In case of a second monarch.' },
-].map(f => ({ ...f, icon: f.id }));
+].map(f => ({ ...f, icon: f.id, den: 1 }));
 export const BY_ID = Object.fromEntries([...BUILD, ...FURN].map(b => [b.id, b]));
 
 export const JOBS = {
@@ -86,6 +93,7 @@ export const HATS = {
   santa: ['Santa hat', 'Check the mailbox on day one'], shrimp: ['Shrimp, asleep', 'Swat a golden shrimp'], elf: ['Sock elf', 'Five hearts with Biscuit'],
   bow: ['Hand-sewn bow', 'Five hearts with Mochi'], box: ['Tiny box', 'Five hearts with Pickles'], top: ['Doctorate', 'Five hearts with Professor Beans'],
   antlers: ['Quiet antlers', 'Five hearts with Waffles'], halo: ['Borrowed halo', 'Five hearts with Void'], crown: ['Pond crown', 'Five hearts with Sir Reginald'], party: ['Party hat', 'Stay up on New Year’s Eve'], flower: ['Flower crown', 'Host the spring picnic'],
+  cone: ['Traffic cone', 'Score eight on Lucky’s machine'], nest: ['Occupied nest', 'Win a standoff with Gerald'], lily: ['Lily pad', 'Buy it from Marge, in twigs'],
 };
 
 // scrapbook: [title, caption, hint]
@@ -130,6 +138,10 @@ export const CARDS = {
   'snap-castle': ['The court of Shwimp', 'First decree: more shrimp. Second decree: see first decree.', 'Hold court in the castle with three cats watching.'],
   'snap-picnic': ['The quarterly outdoor meeting', 'No agenda. No minutes. One blanket.', 'Host the spring picnic.'],
   'snap-newyear': ['Five, four, shrimp', 'Midnight. Nobody was asleep. Except Nugget.', 'Light the fuse on New Year’s Eve.'],
+  'snap-market': ['Open until midnight', 'It rolled in. It’ll roll out. It took twigs.', 'Buy something at the night market.'],
+  'snap-lucky': ['The good lid', 'You may hold it. Two paws.', 'Do business with Lucky three times.'],
+  'snap-gerald': ['Somebody nods back', 'He walked all the way here for this.', 'Do business with Gerald three times.'],
+  'snap-marge': ['No rush', 'They have been sitting here since the last page.', 'Do business with Marge three times.'],
   'snap-family': ['The whole box district', 'Everyone looked at the camera except everyone.', 'Do every favor for every cat.'],
   'shwimp': ['Portrait of the artist', 'Oil on canvas. Shrimp on head.', 'Fill every other page.'],
 };

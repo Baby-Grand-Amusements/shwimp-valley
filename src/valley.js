@@ -1,10 +1,11 @@
-import { S, save, load, reset, can, spend, dateOf } from './state.js';
+import { S, save, load, reset, can, spend, has, pay, dateOf } from './state.js';
 import { BUILD, BY_ID, CATS, CAT_ORDER, CASTLE_COST, HOMES, HATS, CARDS, QUESTS, SIGNS, CAPY, KEY_HINTS, MAIL, cozy, residents } from './data.js';
 import * as UI from './ui.js';
 import { ui, say, choose, scene as cut, addCard, toast, dayCard } from './ui.js';
 import { sfx, play, unlock } from './audio.js';
 import { newYearMethods, isEve } from './newyear.js';
 import { springMethods, isSpring, thawDue, seasonNews } from './spring.js';
+import { marketMethods, marketTonight, planMarket } from './market.js';
 import { castleMethods, CX, MID, DOOR } from './castle.js';
 import { homeMethods, homeLevel, homeRefund, levelOf, boxLabel } from './homes.js';
 import { openFavors, favorsDone, favorMethods } from './favors.js';
@@ -64,7 +65,7 @@ export class Valley extends Phaser.Scene {
     for (const c of Object.values(this.catsOn)) this.dropCat(c); this.catsOn = {};
     for (const o of S.objs) this.spawnObj(o); this.buildDen(); this.buildEve(); this.st.castle.im.setFrame(this.fr(S.flags.castle ? 'castle' : 'castle0'));
     for (const id of CAT_ORDER) if (S.cats[id]?.in) this.spawnCat(id); if (S.visitor) this.spawnVisitor(S.visitor, true);
-    this.drawItems(); this.st.barrel.im.setFrame(S.q > 0 ? 'barrel' : 'barrel0'); this.placeParty();
+    this.buildMarket(); this.drawItems(); this.st.barrel.im.setFrame(S.q > 0 ? 'barrel' : 'barrel0'); this.placeParty();
   }
   bindInput() {
     addEventListener('keydown', e => {
@@ -125,6 +126,7 @@ export class Valley extends Phaser.Scene {
     S.day++; if (where === 'eve') { S.flags.xmas = S.day; S.flags.party = S.day; S.q = QUESTS.length; }
     const thaw = thawDue(); if (thaw) { S.flags.spring = S.day; wake.push('The snow is gone. Nobody saw who took it.'); }
     if (S.flags.party !== S.day) { const ask = Object.entries(openFavors()).filter(([, v]) => v === 'new').map(([k]) => CATS[k].name); if (ask.length) lines.push(`${ask.length > 1 ? ask.slice(0, -1).join(', ') + ' and ' + ask.at(-1) + ' have favors' : ask[0] + ' has a favor'} to ask you.`); }
+    const mk = planMarket(); if (mk) wake.push(mk);
     S.min = 420; S.energy = 100; S.used = {}; S.mail = true; this.scatter(); Object.assign(this.p, { room: false, den: false, perch: null, hidden: false, x: 384, y: 262, dir: 'd', vx: 0, vy: 0, lock: 0, pose: null }); this.path = null; S.x = 384; S.y = 262; this.rebuild(); this.bounds(); save();
     const d = dateOf(), to = 25 - d.d; let sub = S.flags.party === S.day ? 'Merry Christmas, Shwimp.' : S.flags.xmas ? seasonNews() || 'No meetings today.' : d.again ? 'It is December 24. Again. Catherine has extended December. She can do that.' : to === 1 ? 'One sleep until Christmas.' : `${to} sleeps until Christmas. Fourteen, if you count naps.`;
     sfx('morning'); this.cameras.main.fadeIn(1, 16, 49, 47); await dayCard(d.label.replace('Dec', 'December').replace('Jan', 'January').replace('Mar', 'March').replace('Apr', 'April').replace('Jun', 'June').replace('Jul', 'July').replace('Aug', 'August'), [sub, ...wake, ...lines], 'dark'); this.ending = false; UI.refresh();
@@ -168,11 +170,11 @@ export class Valley extends Phaser.Scene {
     if (id === 'knock') {
       const e = this.objSprites.get(key(x, y)); if (!e) return sfx('no'); const o = e.o;
       if (o.t === 'box' && S.objs.filter(b => b.t === 'box').length <= residents(S) + (S.visitor ? 1 : 0)) { sfx('no'); return toast('Someone lives in that. Even you have limits.', 'box'); }
-      S.objs.splice(S.objs.indexOf(o), 1); this.removeObj(o); for (const [k, n] of Object.entries(BY_ID[o.t].cost)) S[k] += Math.floor(n / 2) || (n === 1 && o.t !== 'sprout' ? 1 : 0); for (const [k, n] of Object.entries(homeRefund(o))) S[k] += n; sfx('knock'); this.poof(tileC(x), tileC(y)); for (const c of Object.values(S.cats)) if (c.box === key(x, y)) c.box = null; this.fav('knock'); return UI.refresh();
+      S.objs.splice(S.objs.indexOf(o), 1); this.removeObj(o); if (BY_ID[o.t].rare) S.own[o.t] = (S.own[o.t] || 0) + 1; for (const [k, n] of Object.entries(BY_ID[o.t].cost)) S[k] += Math.floor(n / 2) || (n === 1 && o.t !== 'sprout' ? 1 : 0); for (const [k, n] of Object.entries(homeRefund(o))) S[k] += n; sfx('knock'); this.poof(tileC(x), tileC(y)); for (const c of Object.values(S.cats)) if (c.box === key(x, y)) c.box = null; this.fav('knock'); return UI.refresh();
     }
-    const b = BY_ID[id]; if (!this.canPlace(x, y)) return sfx('no'); if (!can(b.cost)) { this.setMode(null); return toast('Not enough bits for another.', b.icon); }
-    spend(b.cost); const o = { t: id, x, y, ...(id === 'sprout' ? { st: 0, p: 0, f: 0 } : {}) }; S.objs.push(o); this.fav('build', id); const e = this.spawnObj(o); sfx('place'); e.im.setScale(1.2, .7); this.tweens.add({ targets: e.im, scaleX: 1, scaleY: 1, duration: 260, ease: 'Back.out' }); this.poof(tileC(x), tileC(y) + 6); UI.refresh();
-    if (!can(b.cost)) this.setMode(null); if (id === 'box' && !S.flags.box1) { S.flags.box1 = 1; this.time.delayedCall(8000, () => !this.ending && this.tryVisitor()); toast('A box! Strays will notice soon.', 'box', 5000); }
+    const b = BY_ID[id]; if (!this.canPlace(x, y)) return sfx('no'); if (!has(b)) { this.setMode(null); return toast('Not enough bits for another.', b.icon); }
+    pay(b); const o = { t: id, x, y, ...(id === 'sprout' ? { st: 0, p: 0, f: 0 } : {}) }; S.objs.push(o); this.fav('build', id); const e = this.spawnObj(o); sfx('place'); e.im.setScale(1.2, .7); this.tweens.add({ targets: e.im, scaleX: 1, scaleY: 1, duration: 260, ease: 'Back.out' }); this.poof(tileC(x), tileC(y) + 6); UI.refresh();
+    if (!has(b)) this.setMode(null); if (id === 'box' && !S.flags.box1) { S.flags.box1 = 1; this.time.delayedCall(8000, () => !this.ending && this.tryVisitor()); toast('A box! Strays will notice soon.', 'box', 5000); }
   }
 
   // ================================================================ interaction
@@ -186,13 +188,14 @@ export class Valley extends Phaser.Scene {
     }
     add(480, 190, 'Enter HQ', () => this.enter(true), 22, 5); add(384, 242, 'Sleep until morning', () => this.sleepAsk(), 19); add(440, 222, S.mail || !S.flags.santa ? 'Open mail' : 'Mailbox', () => this.mailbox(), 20);
     add(552, 424, S.flags.castle ? 'Enter castle' : 'Read billboard', () => this.castle(), 40); add(592, 282, 'Admire tree', () => this.bigTree(), 34); add(137, 176, 'Talk to capybara', () => this.capy(), 34);
-    this.springTargets(add); if (this.padIm) add(this.pad.x, this.pad.y - 4, S.min < 1200 ? 'Look at rockets' : 'Light the fuse', () => this.lightFuse(), 28, 8);
+    this.springTargets(add); this.marketTargets(add); if (this.padIm) add(this.pad.x, this.pad.y - 4, S.min < 1200 ? 'Look at rockets' : 'Light the fuse', () => this.lightFuse(), 28, 8);
     for (const [k, t] of Object.entries(SIGNS)) { const s = this.st[k]; add(s.x, s.y - 4, 'Read sign', () => say(null, [t[0], (isSpring() && t[2]) || t[1]])); }
     for (const h of this.holes) add(h.x, h.y - 5, 'Swat shrimp', () => this.startFish(h), 25, 4);
     for (const t of this.statics) if (t.id === 'tree' && Math.abs(t.x - p.x) < 40 && !S.used[t.k]) add(t.x, t.y - 5, 'Scratch tree', () => this.scratch(t), 18, -3); else if (t.id.startsWith('bush') && !S.used[t.k]) add(t.x, t.y - 5, 'Rummage', () => this.scratch(t, true), 18);
     for (const { o } of this.objSprites.values()) { const x = tileC(o.x), y = tileC(o.y) + 2; if (Math.abs(x - p.x) > 40) continue;
       if (o.t === 'sprout') { if (o.f) add(x, y, 'Harvest', () => this.harvest(o), 21, 3); else if (!o.p) add(x, y, 'Purr', () => this.purr(o), 21, 3); }
       else if (o.t === 'petter') add(x, y, 'Get petted', () => { this.pose('purr', 1.4); sfx('purr'); this.emote(this.p, 'heart'); S.energy = Math.min(100, S.energy + 8); }, 20); else if (o.t === 'yarn') add(x, y, 'Bat yarn', () => { this.pose('sit', .4); sfx('knock'); const e = this.objSprites.get(key(o.x, o.y)).im; this.tweens.add({ targets: e, angle: 360, x: e.x + rnd(-6, 6), duration: 500, yoyo: true }); }, 18, -2);
+      else if (o.t === 'gnome') add(x, y, 'Consult gnome', () => say('shwimp', [pick(['He says: nothing. Powerful.', 'I asked him what’s for dinner. He looked at the pond.', 'He was facing the other way yesterday. We don’t discuss it.'])]), 20); else if (o.t === 'pinwheel') add(x, y, 'Blow on it', () => { this.pose('purr', .5); this.spinT = performance.now() + 3000; }, 20);
       else if (o.t === 'rockets') add(x, y, 'Light a rocket', () => this.lightBox(o), 21);
       else if (o.t === 'box') add(x, y, boxLabel(o), () => this.useBox(o), 21, boxLabel(o).startsWith('Up') ? 4 : -2);
       else if (o.t === 'post') add(x, y, 'Scratch post', () => { this.pose('d1', .5); sfx('scratch'); this.emote(this.p, 'note'); }, 20); else if (o.t === 'gift1') add(x, y, 'Shake gift', () => { sfx('knock'); toast(pick(['It rattles. It might be a smaller box.', 'It meows? No, that was you.', 'Do not open until Christmas. You open it. It’s empty. Perfect.']), 'gift1'); }, 20); }
@@ -357,7 +360,7 @@ export class Valley extends Phaser.Scene {
     this.fav('chat', c.id); if (!S.used[t]) { S.used[t] = 1; s.h = Math.min(20, s.h + 2); this.emote(c, 'heart'); } if (await this.favTalk(c)) return;
     if (lvl() >= 5 && !s.g5) { s.g5 = 1; await say(c.id, D.h5); sfx('gold'); if (D.hat) { S.hats.push(D.hat); toast(`New hat: ${HATS[D.hat][0]}!`, 'hat_' + D.hat, 6000); } else { this.gain('shrimp', 12, c.x, c.y); toast('Nugget gave you a golden shrimp. Worth twelve, or everything.', 'gshrimp', 6000); } return save(); }
     if (lvl() >= 3 && !s.g3) { s.g3 = 1; await say(c.id, D.h3); return this.gain('card', 3, c.x, c.y); }
-    const eve = this.eveLine(c) || this.springLine(c); if (eve) return say(c.id, [eve]);
+    const eve = this.eveLine(c) || this.marketLine(c) || this.springLine(c); if (eve) return say(c.id, [eve]);
     if (await this.homeTalk(c)) return;
     const n = s.n = (s.n ?? -1) + 1, r = await choose(c.id, D.chat[n % D.chat.length], ['Nice', ...(S.shrimp && !S.used[g] ? ['Give a shrimp'] : [])]);
     if (r === 1) { S.used[g] = 1; S.shrimp--; s.h = Math.min(20, s.h + 3); sfx('purr'); this.emote(c, 'heart'); UI.refresh(); await say(c.id, [pick({ waffles: ['THANK YOU. I AM CRYING. LOUDLY.'], void: ['A tribute. I accept.'], mochi: ['…for me? …thank you.'] }[c.id] || ['For me? You shouldn’t have. Give it here.', 'Best day. Best day of the day.'])]); }
@@ -380,7 +383,7 @@ export class Valley extends Phaser.Scene {
       if (s.job === 'gatherer') { const [x, y] = this.tileOf(c), t = pick(this.trees.map(t => ({ t, d: Math.hypot(t.x / T - x, t.y / T - y) })).filter(o => o.d > 2 && o.d < 13 && o.t.y < 42 * T && o.t.y > 4 * T)); if (t) { const tx = Math.floor(t.t.x / T), ty = Math.floor((t.t.y - 6) / T); return this.goTo(c, this.nextTo(tx, ty), 5 * sp, 'scratch', () => { if (Math.random() < .4) { this.catGain(c, 'twig', 2); c.hold = true; } else this.catGain(c, 'card', 1); }); } }
       if (s.job === 'napper') { if (this.wantsDen(c)) return this.goDen(c); const f = S.objs.find(o => o.t === 'fire') || home; if (f) return this.goTo(c, (a, b) => Math.abs(a - f.x) + Math.abs(b - f.y) <= 2 && !Object.values(this.catsOn).some(o => o !== c && Math.hypot(o.x - tileC(a), o.y - tileC(b)) < 14), 14, 'z'); }
     }
-    if (this.wantsDen(c)) return this.goDen(c);
+    if (this.browse(c)) return; if (this.wantsDen(c)) return this.goDen(c);
     const fun = [{ x: 36, y: 18 }, ...S.objs.filter(o => BY_ID[o.t].cozy > 1)]; this.wander(c, h > 17 && (QUESTS[S.q]?.id === 'eve' || Math.random() < .6) ? fun[0] : pick(fun), rnd(5, 11), pick(['sit', 'purr', 'sit', 'z']));
   }
   wander(c, o, w, pose) { o ??= { x: 30, y: 24 }; const x = Math.round(o.x + rnd(-3, 3)), y = Math.round(o.y + rnd(-2, 3)); this.goTo(c, (a, b) => Math.abs(a - x) + Math.abs(b - y) <= 1, w, pose); }
@@ -408,7 +411,7 @@ export class Valley extends Phaser.Scene {
     const dt = Math.min(.05, ms / 1000), p = this.p, cam = this.cameras.main; this.speed = this.nap ? 5 : 1;
     if (!this.playing) { this.titlePan += dt * .11; cam.scrollX = 470 + Math.sin(this.titlePan) * 90 - this.vw / 2; cam.scrollY = 250 + Math.sin(this.titlePan * .7) * 40 - this.vh / 2; this.boss.setPosition(-99, -99); this.showMe(384, 262, 'z' + (Math.floor(time / 900) % 2), false, 'z'); play(isSpring() ? 'spring' : 'title'); this.ambience(dt, time, 1215); return; }
     const live = !ui.busy && !this.ending;
-    document.body.classList.toggle('sky', this.show?.phase === 'sky'); if (live) { if (this.show) this.showTick(dt); else this.tick(dt); this.movement(dt); this.pickups(); this.favTick(dt, time); this.denTick(dt); this.flyTick(dt, time); for (const c of Object.values(this.catsOn)) this.updateCat(c, dt); } else this.held.clear();
+    document.body.classList.toggle('sky', this.show?.phase === 'sky'); if (live) { if (this.show) this.showTick(dt); else this.tick(dt); this.movement(dt); this.pickups(); this.favTick(dt, time); this.denTick(dt); this.flyTick(dt, time); if (!this.show) this.marketTick(dt, time); for (const c of Object.values(this.catsOn)) this.updateCat(c, dt); } else this.held.clear();
     this.drawFish(live ? dt : 0); this.animateMe(dt, time, live); this.placeBoss(); if (this.bossAt === 'cushion' && Math.floor(time / 1100) % 2) this.boss.setFrame('catherine_z1'); else if (this.bossAt !== 'cushion' && time % 5200 < 160) this.boss.setFrame('catherine_purr');
     // camera
     const tx = p.x - this.vw / 2, ty = p.y - (this.show ? 58 : 10) - this.vh / 2, k = this.snapCam ? 1 : 1 - Math.exp(-dt * 7); this.snapCam = false; this.cx = (this.cx ?? tx) + (tx - (this.cx ?? tx)) * k; this.cy = (this.cy ?? ty) + (ty - (this.cy ?? ty)) * k; if (Math.hypot(tx - this.cx, ty - this.cy) > 400) { this.cx = tx; this.cy = ty; }
@@ -418,17 +421,18 @@ export class Valley extends Phaser.Scene {
       if (this.mode) { const [x, y] = this.aim(), ok = this.mode === 'knock' ? p.den ? !!this.denAt(x - CX, y) : this.objSprites.has(key(x, y)) : this.canPlace(x, y); this.cursor.setPosition(tileC(x), tileC(y)).setTint(ok ? 0x9cf0a0 : 0xff8a7a); this.ghost.setPosition(...(p.den && this.mode !== 'knock' ? [(CX + this.denLeft(x, BY_ID[this.mode].w) + BY_ID[this.mode].w / 2) * T, BY_ID[this.mode].wall ? 39 : (y + 1) * T - 1] : [tileC(x), (y + 1) * T - 1])).setTint(ok ? 0xffffff : 0xff8a7a); UI.prompt(this.mode === 'knock' ? 'Knock over' + UI.stopKey('Stop') : `Place ${BY_ID[this.mode].name.toLowerCase()}` + UI.stopKey('Stop')); }
       else if (this.show) UI.prompt(this.show.phase === 'sky' && this.show.t < 34 ? 'Launch a rocket' : ''); else if (this.nap) UI.prompt('Wake up'); else if (this.fishing) UI.prompt('Swat!' + UI.stopKey('Leave')); else { const t = p.lock > 0 || this.fishRest ? null : this.best(); UI.prompt(t ? t.label : ''); }
     }
-    this.guide(time); play(this.show ? this.show.phase === 'sky' || this.show.phase === 'end' ? 'newyear' : null : S.flags.party === S.day ? 'party' : p.room ? 'office' : S.min > 1110 || this.nap ? 'night' : isSpring() ? 'spring' : 'day'); this.ambience(dt, time, p.room ? 720 : S.min); if ((this.hudT = (this.hudT || 0) - dt) < 0) { this.hudT = .25; UI.refresh(); }
+    this.guide(time); play(this.show ? this.show.phase === 'sky' || this.show.phase === 'end' ? 'newyear' : null : S.flags.party === S.day ? 'party' : p.den && S.flags.record ? S.flags.record : p.room ? 'office' : this.stall?.seller && !this.nap ? 'market' : S.min > 1110 || this.nap ? 'night' : isSpring() ? 'spring' : 'day'); this.ambience(dt, time, p.room ? 720 : S.min); if ((this.hudT = (this.hudT || 0) - dt) < 0) { this.hudT = .25; UI.refresh(); }
   }
   // bouncing marker over whatever the current pitch needs
   guide(time) {
     const Q = QUESTS[S.q]; let t = null; const y0 = Math.sin(time / 180) * 2; if (!ui.busy && Q) { const done = S.asked && Q.need(S).every(([, a, b]) => a >= b), boss = !S.asked || done || (Q.id === 'eve' && S.min >= 1080); if (boss) t = this.p.den ? [MID, 170] : this.p.room ? [RX * T + 144, 14] : [480, 143]; else if (Q.id === 'swat' && !this.fishing) t = [this.holes[0].x, this.holes[0].y - 22]; else if (Q.id === 'castle') t = [552, 382]; } if (S.flags.party === S.day && !S.flags.gifted) t = [540, 236]; if (S.flags.santa ? false : !this.p.room && !ui.busy && !t) t = [440, 190];
     if (this.padIm && S.min >= 1140) t = this.show || ui.busy ? null : this.p.den ? [MID, 170] : this.p.room ? [RX * T + 144, 166] : [this.pad.x, this.pad.y - 36];
     if (isSpring() && !S.flags.picnic && !this.picnic && !ui.busy && (!S.flags.picnicAsk || this.goalReady())) t = this.p.den ? [MID, 170] : this.p.room ? [RX * T + 144, 14] : [480, 143];
+    if (!t && this.stall?.seller && !S.used.mk && !this.p.room && !ui.busy) t = [this.stall.x, this.stall.y - 64];
     this.arrow.setVisible(!!t); if (t) this.arrow.setPosition(t[0], t[1] + y0);
   }
   tick(dt) {
-    const before = S.min; S.min += dt * (this.nap ? 48 : 5); if (this.nap) { S.energy = Math.min(100, S.energy + dt * 22); this.napT += dt; if (Math.random() < dt * 1.6) this.emote({ x: this.p.x - 4, y: this.p.y + 6 }, 'zzz'); }
+    const before = S.min; S.min += dt * (this.nap ? 48 : S.used.tea ? 2.5 : 5); if (this.nap) { S.energy = Math.min(100, S.energy + dt * 22); this.napT += dt; if (Math.random() < dt * 1.6) this.emote({ x: this.p.x - 4, y: this.p.y + 6 }, 'zzz'); }
     for (const h of [8, 10, 12, 14, 16, 18]) if (before < h * 60 && S.min >= h * 60) this.tryVisitor(); if (before < 1080 && S.min >= 1080 && !S.flags.xmas && QUESTS[S.q]?.id === 'eve') toast('It’s dark out. The office light is still on.', 'lantern', 7000);
     if (this.padIm) { if (before < 1140 && S.min >= 1140) toast('Everyone is drifting toward the plaza.', 'rockets', 7000); if (before < 1200 && S.min >= 1200) toast('Eight o’clock. Somebody should light that fuse.', 'rockets', 7000); } else if (before < 1350 && S.min >= 1350) toast('Getting late. Your little house is by the plaza.', 'zzz', 5000); if (S.min >= 1440) this.endDay(this.p.den ? 'castle' : this.p.room ? 'office' : 'carried'); S.x = this.p.den ? 552 : this.p.room ? 480 : this.p.x; S.y = this.p.den ? 436 : this.p.room ? 212 : this.p.y;
   }
@@ -461,15 +465,15 @@ export class Valley extends Phaser.Scene {
   ambience(dt, time, min) {
     const cam = this.cameras.main, W = this.vw, H = this.vh, room = this.p.room && this.playing; for (const f of this.flakes) { f.setVisible(!room && !f.hush); f.y += f.vy * dt; f.x += (f.vx + Math.sin(time / 900 + f.ph) * 7) * dt - ((cam.scrollX - (this.lx ?? cam.scrollX)) * .9); f.y -= (cam.scrollY - (this.ly ?? cam.scrollY)) * .9; f.x = (f.x % W + W) % W; f.y = (f.y % H + H) % H; } this.lx = cam.scrollX; this.ly = cam.scrollY;
     for (const e of this.objSprites.values()) if (e.o.t === 'sprout' || e.o.t === 'box' || e.o.t === 'flower') { const need = e.o.t === 'box' ? this.boxNeed(e.o) : e.o.t === 'flower' ? (e.o.c == null ? 'heart0' : null) : e.o.f ? 'shrimp' : e.o.p ? null : 'heart0'; if (need && !e.need) e.need = this.add.image(0, 0, 'a', need); if (e.need) { e.need.setVisible(!!need && min < 1320); if (need) e.need.setFrame(need).setDepth(e.im.depth + 3).setPosition(e.im.x, e.im.y - e.im.height - 1 + Math.sin(time / 300 + e.o.x) * 1.5); } }
-    this.flames.forEach((f, i) => f.setFrame('flame' + Math.floor(time / 130 + i) % 3)); this.twinkles.forEach((t, i) => t.setVisible((i < 16 || !isSpring()) && (Math.floor(time / 420) + i) % 4 !== 0)); for (const i of this.itemSprites) if (i.keycap != null) i.im.y = i.d.y - 3 + Math.sin(time / 260) * 2; for (const q of this.pads) if (q.alpha > 0) q.alpha -= dt * .055;
+    this.flames.forEach((f, i) => f.setFrame('flame' + Math.floor(time / 130 + i) % 3)); this.twinkles.forEach((t, i) => t.setVisible((i < 16 || !isSpring()) && (Math.floor(time / 420) + i) % 4 !== 0)); for (const e of this.objSprites.values()) if (e.o.t === 'pinwheel') e.im.setFrame('pinwheel' + Math.floor(time / (this.spinT > performance.now() ? 60 : 340) + e.o.x) % 2); for (const i of this.itemSprites) if (i.keycap != null) i.im.y = i.d.y - 3 + Math.sin(time / 260) * 2; for (const q of this.pads) if (q.alpha > 0) q.alpha -= dt * .055;
     if ((this.puff -= dt) < 0) { this.puff = .7; for (const [x, y, c] of [[515, 82, 0xdfe6ee], [100 + rnd(0, 70), 130 + rnd(-10, 22), 0xffffff]]) { const s = this.add.image(x + rnd(-2, 2), y, 'a', 'dot').setDepth(5000).setTint(c).setScale(2).setAlpha(.75); this.tweens.add({ targets: s, y: y - 34, x: x + rnd(2, 16), scale: 4, alpha: 0, duration: 2600, onComplete: () => s.destroy() }); } }
     // light: one low-res canvas, punched with stepped lamp circles. It sits on the world's pixel grid (ox, oy), so lamps stay put while the camera glides
     const h = min / 60, C = [[0, [20, 28, 74, .62]], [6.6, [60, 50, 110, .34]], [8, [255, 210, 150, 0]], [15.6, [255, 170, 90, 0]], [17.2, [240, 120, 80, .22]], [18.6, [58, 44, 112, .46]], [20.5, [20, 28, 74, .62]], [24, [16, 22, 64, .66]]]; let i = 0; while (i < C.length - 2 && h >= C[i + 1][0]) i++; const [a, ca] = C[i], [b, cb] = C[i + 1], k = Phaser.Math.Clamp((h - a) / (b - a), 0, 1), col = ca.map((v, n) => v + (cb[n] - v) * k), g = this.dark.context, ox = Math.floor(cam.scrollX), oy = Math.floor(cam.scrollY), dw = this.dark.width, dh = this.dark.height, al = room ? (S.min > 1080 ? .3 : 0) : this.show ? .88 : col[3]; this.darkIm.setVisible(al > .01).setPosition(ox, oy); if (al <= .01) return;
     g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.clearRect(0, 0, dw, dh); g.fillStyle = room ? `rgba(40,24,60,${al})` : `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${al.toFixed(3)})`; g.fillRect(0, 0, dw, dh);
     const L = this.p.den && room ? [[MID, 100, 90], [CX * T + 213, 24, 46], [MID, 180, 46], ...(S.den || []).filter(o => BY_ID[o.t].light).map(o => [(CX + o.x + .5) * T, (o.y + 1) * T - 22, 46])] : room ? [[RX * T + 34, 44, 90], [RX * T + 168, 66, 64], [RX * T + 232, 44, 34], [RX * T + 27, 140, 46]] : [[449, 172, 46], [523, 172, 46], [480, 176, 46], [592, 246, 90], [384, 236, 34], [this.me.x, this.me.y - 8, 20]]; if (!room) { for (const { o, im } of this.objSprites.values()) { const lv = levelOf(o), r = lv > 1 ? (lv > 2 ? 34 : 20) : BY_ID[o.t].light; if (r) L.push([im.x, im.y - (o.t === 'fire' ? 10 : 20), r]); } if (S.flags.castle) L.push([552, 394, 64], [552, 358, 34]); for (const i of this.itemSprites) if (i.fav && i.im.visible) L.push([i.d.x, i.d.y, 34]); }
-    if (this.show) L.length = 0; const q = this.glow; if (!room && q.t > 0) { q.t -= dt; L.push([q.x, q.y, q.t > .55 ? 90 : q.t > .25 ? 64 : 46]); } if (!room && this.padIm) L.push([this.pad.x, this.pad.y + (this.show ? 14 : -6), 46]);
+    if (!room) this.marketLights(L); if (this.show) L.length = 0; const q = this.glow; if (!room && q.t > 0) { q.t -= dt; L.push([q.x, q.y, q.t > .55 ? 90 : q.t > .25 ? 64 : 46]); } if (!room && this.padIm) L.push([this.pad.x, this.pad.y + (this.show ? 14 : -6), 46]);
     const fl = Math.floor(time / 160) % 3 === 0 ? 1 : 0; g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; for (const [x, y, r] of L) { const X = x - ox, Y = y - oy; if (X > -r && Y > -r && X < dw + r && Y < dh + r) g.drawImage(this.lampTex[r], X - r + (r > 60 ? fl : 0), Y - r); }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al * 1.6); for (const [x, y, r] of L) if (r > 20) { const X = x - ox, Y = y - oy; if (X < -r || Y < -r || X > dw + r || Y > dh + r) continue; g.fillStyle = 'rgba(255,170,76,.07)'; for (const q of [.9, .65, .4]) { g.beginPath(); g.arc(X, Y, r * q, 0, 7); g.fill(); } } g.globalAlpha = 1; this.dark.refresh();
   }
 }
-Object.assign(Valley.prototype, favorMethods, homeMethods, castleMethods, newYearMethods, springMethods);
+Object.assign(Valley.prototype, favorMethods, homeMethods, castleMethods, newYearMethods, springMethods, marketMethods);
