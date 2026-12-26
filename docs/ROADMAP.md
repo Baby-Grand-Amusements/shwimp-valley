@@ -121,10 +121,29 @@ The valley leans on farm and life sims. The night market is the first step away 
 | 1 | **Done.** Night market: a different odd visitor every third evening, rare things, gossip | Animal Crossing | |
 | 2 | **Done.** Lucky's machine: seven one-button games that keep speeding up | WarioWare | |
 | 3 | **Done.** Gerald's standoff: read his tell, pick a move | Pokémon, EarthBound | |
-| 4 | **Under the castle:** a small dungeon of six to eight rooms made of boxes. Push crates, light lamps, find a key, meet the vacuum | Zelda | Large |
+| 4 | **Done.** Under the castle: eight rooms made of boxes. Push crates, light lamps, find a key, meet the vacuum | Zelda | |
 | 5 | **Rooftop run:** a side-scrolling level across the rooftops at night, bouncing off awnings | Mario, Kirby | Medium |
 | 6 | **The odd trade:** one useless sock, traded cat by cat until it becomes something great | Zelda | Small |
 | 7 | **Bug and fish book:** things to catch by season and time of day, with Professor Leonard getting facts wrong | Animal Crossing, Pokémon | Medium |
+
+### Art for under the castle
+
+All of this is in the game now, drawn by `tools/cellar.py`. A file with the same name in `art/new/` replaces it. Most useful first:
+
+| File | Size | What |
+| --- | --- | --- |
+| `face-gregory` | 512x512 or larger | Portrait in the same style as the other faces. Gregory: round robot vacuum, red button on top, two green pixel eyes on a dark screen |
+| `vac_calm` `vac_mad` `vac_glad` `vac_off` `vac_dizzy` | 34x28 | Gregory from the front, five moods. Only the eyes change: green squares, red slants, happy arcs, flat lines, yellow crosses |
+| `bun0` `bun1` | 16x15 | Dust bunny: a grey fluff ball with ears, sitting and mid-hop |
+| `hat_lint` | 14x13 | The same dust bunny, small enough to sit on a head |
+| `crate` | 16x22 | Pushable crate with coral tape and a white paw print. Top 11 px are the lid |
+| `gate` `gates` | 34x38, 34x18 | Bars made of cardboard tubes, and a short one for doors at the bottom of a room |
+| `chest0` `chest1` | 24x22 | Cardboard gift chest with a teal ribbon, closed and open |
+| `hatch0` `hatch1` | 32x16 | Floor hatch, closed and open with a ladder |
+| `padlock` `fishkey` | 16x18, 18x10 | Gold padlock with a fish-shaped keyhole, and its key |
+| `swi0` `swi1` `plate0` `plate1` | 18x24, 16x16 | Round target on a stand and a paw-print floor plate, off and on |
+| `tin` `socks` `notice` `bridge` | 14x14, 26x16, 12x14, 32x32 | Candle in a tuna tin, pile of lost socks, pinned note, plank bridge |
+| `cellar-a` to `cellar-h` | 288x192 each | The eight room backgrounds. Walls, door openings and gaps must stay exactly where they are |
 
 ### Art for the night market
 
