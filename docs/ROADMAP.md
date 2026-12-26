@@ -110,4 +110,4 @@ One pose per job for each of the eight strays, so you can tell at a glance what 
 | 6 | **Done.** Life after Christmas: New Year fireworks, then the thaw and a spring picnic | | |
 | 7 | **Done.** Logo on the title screen and tab icon. `cover.png` is saved for when the game has a public page | | |
 
-Everything on this list is built. Next up: a public page.
+Everything on this list is built, and the game is online.

@@ -6,6 +6,8 @@
 
 <p align="center">A cozy retro cat-colony sim. Shwimp ate the entire Christmas feast.<br>She has one week to refill the barrel before anyone notices.</p>
 
+<p align="center"><a href="https://dills122.github.io/shwimp-valley/"><b>Play it in your browser</b></a></p>
+
 Swat shrimp out of a frozen pond, grow shrimp trees by purring at them, house stray cats in cardboard boxes, give them jobs, and pitch increasingly bad ideas to Catherine, the cat who runs ShrimpWorks. It runs in any modern browser, on desktop or phone, and saves as you go.
 
 | | |
@@ -19,7 +21,9 @@ Swat shrimp out of a frozen pond, grow shrimp trees by purring at them, house st
 
 ## Play
 
-You need [Node.js](https://nodejs.org) 20.11 or newer.
+**[Play online](https://dills122.github.io/shwimp-valley/)**, nothing to install. Your save stays in your browser.
+
+To run it yourself, you need [Node.js](https://nodejs.org) 20.11 or newer.
 
 ```bash
 npm install
