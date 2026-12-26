@@ -49,9 +49,10 @@ export const castleMethods = {
 
   // ---------------------------------------------------------------- Shwimp
   async enterDen(into) {
-    if (this.moving || this.show) return; this.moving = true; sfx('door'); this.setMode(null); this.path = null; this.held.clear(); this.cameras.main.fadeOut(220, 16, 32, 31); await new Promise(r => setTimeout(r, 240)); const p = this.p; p.room = p.den = into; p.perch = null; this.court = 0;
+    if (this.moving || this.show) return; this.moving = true; sfx('door'); this.setMode(null); this.path = null; this.held.clear(); this.cameras.main.fadeOut(220, 16, 32, 31); await new Promise(r => setTimeout(r, 240)); const p = this.p; p.room = p.den = into; p.perch = null; p.cell = null; this.court = 0;
     Object.assign(p, into ? { x: MID, y: 176, dir: 'u' } : { x: tileC(DOOR[0]), y: 436, dir: 'd' }); p.vx = p.vy = 0; this.bounds(); this.snapCam = true; this.cameras.main.fadeIn(300, 16, 32, 31); this.moving = false;
     if (into && !S.flags.den) { S.flags.den = 1; await new Promise(r => setTimeout(r, 320)); await say('shwimp', ['It’s bigger on the inside. It’s also mine on the inside.', 'It needs furniture. And subjects.']); toast('Open Build in here to furnish the castle. Cats drop by when work is done.', 'cthrone', 8000); save(); }
+    else if (into && !S.cel.heard) { await new Promise(r => setTimeout(r, 320)); await this.hearHum(); }
   },
   hopDown() { this.p.perch = null; this.p.idle = 0; },
   seatOf(it, i) { const s = SEATS[it.t], [dx, dy] = s.at[i]; return { it, i, x: mid(it) + dx, y: base(it) + dy, depth: base(it) + (s.front ? -1 : 1 + i) }; },
@@ -83,7 +84,7 @@ export const castleMethods = {
   },
   async pickRecord() { const L = ['day', 'spring', 'market', 'newyear', 'party'], r = await choose('shwimp', 'Which one? I put a tiny scratch on all of them. For flavour.', ['The daytime one', 'The spring one', 'The market one', 'The midnight one', 'The sleigh one', 'Silence']); S.flags.record = L[r] || null; sfx('scratch'); if (L[r]) for (const c of Object.values(this.catsOn)) if (c.den) this.emote(c, 'note'); save(); },
   async rule() {
-    const r = await choose('shwimp', 'The throne is warm. The realm is listening.', ['Hold court', 'Make a decree', 'Hop down']); if (r === 2) return this.hopDown(); if (r === 1) return say('shwimp', [DECREES[(S.flags.decree = (S.flags.decree || 0) + 1) % DECREES.length]]);
+    const r = await choose('shwimp', 'The throne is warm. The realm is listening.', ['Hold court', 'Make a decree', 'Hop down']); if (r === 2) return this.hopDown(); if (r === 1) { const d = DECREES[(S.flags.decree = (S.flags.decree || 0) + 1) % DECREES.length]; return say('shwimp', [S.flags.gregory && d.startsWith('Vacuums') ? 'Vacuums are banished. Except Gregory. Gregory is management.' : d]); }
     if (!residents(S)) return say('shwimp', ['No subjects yet. I am ruler of a chair.']); const h = S.min / 60; if (h < 7.3 || h >= 21.5) return say('shwimp', ['Everyone is asleep. A wise ruler lets them.', 'A wiser ruler joins them.']); this.callCourt();
   },
   callCourt() { this.court = 60; sfx('meow', 'shwimp'); toast('The court has been summoned. They’ll pretend it was their idea.', 'hat_crown', 5000); for (const c of Object.values(this.catsOn)) if (!c.visitor) { c.task = null; c.cool = rnd(0, .8); c.hold = false; } },

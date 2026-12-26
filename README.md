@@ -20,6 +20,8 @@ Swat shrimp out of a frozen pond, grow shrimp trees by purring at them, house st
 | **Nap until spring.** The snow leaves on its own. | **Host a picnic.** It counts as a meeting. |
 | ![A striped market stall at night with a turtle behind the counter and cats gathered in front](docs/images/market.jpg) | ![A retro battle screen: a large pigeon called Gerald faces Shwimp](docs/images/gerald.jpg) |
 | **Shop at the night market.** Every third evening, one odd traveler. | **Settle it with a pigeon.** Nobody gets hurt. Somebody blinks. |
+| ![A dim room made of cardboard boxes, with Shwimp facing a large robot vacuum](docs/images/cellar.jpg) | ![Shwimp riding a robot vacuum through the snowy valley](docs/images/gregory.jpg) |
+| **Look under the castle.** Eight rooms, nine lives, one ball of yarn. | **Make a friend.** He does floors. |
 
 ## Play
 
@@ -61,6 +63,7 @@ Plain JavaScript modules and [Phaser 4](https://phaser.io), with no framework an
 | `src/valley.js` | The world, cat behavior, fishing, the day cycle, story scenes |
 | `src/homes.js` | Box upgrades |
 | `src/castle.js` | Inside the castle: furniture, the throne, cats dropping by |
+| `src/cellar.js` | Under the castle: crates, yarn, lamps, dust bunnies and the vacuum |
 | `src/favors.js` | The two favors each stray asks for |
 | `src/newyear.js` | New Year's Eve and the fireworks |
 | `src/spring.js` | The thaw, flowers, butterflies and the picnic |

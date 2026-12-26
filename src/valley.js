@@ -7,6 +7,7 @@ import { newYearMethods, isEve } from './newyear.js';
 import { springMethods, isSpring, thawDue, seasonNews } from './spring.js';
 import { marketMethods, marketTonight, planMarket } from './market.js';
 import { castleMethods, CX, MID, DOOR } from './castle.js';
+import { cellarMethods, CL } from './cellar.js';
 import { homeMethods, homeLevel, homeRefund, levelOf, boxLabel } from './homes.js';
 import { openFavors, favorsDone, favorMethods } from './favors.js';
 
@@ -56,14 +57,14 @@ export class Valley extends Phaser.Scene {
   }
   bounds() {
     const c = this.cameras.main, w = this.vw, h = this.vh; if (!w) return;
-    const [x, y, bw, bh] = this.p.room ? [(this.p.den ? CX : RX) * T, 0, this.map.room.w * T, this.map.room.h * T] : [0, 0, this.map.w * T, this.map.h * T], W = Math.max(bw, w), H = Math.max(bh, h);
-    this.view = { x: x - (W - bw) / 2, y: y - (H - bh) / 2, w: W, h: H }; c.setBackgroundColor(this.p.room ? '#10201f' : '#10312f');
+    const [x, y, bw, bh] = this.p.room ? [(this.p.cell ? CL + 'abcdefgh'.indexOf(this.p.cell) * 40 : this.p.den ? CX : RX) * T, 0, this.map.room.w * T, this.map.room.h * T] : [0, 0, this.map.w * T, this.map.h * T], W = Math.max(bw, w), H = Math.max(bh, h);
+    this.view = { x: x - (W - bw) / 2, y: y - (H - bh) / 2, w: W, h: H }; c.setBackgroundColor(this.p.cell ? '#100c16' : this.p.room ? '#10201f' : '#10312f');
   }
   // tear down and redraw everything that depends on the save
   rebuild() {
     for (const o of this.objSprites.values()) { o.im.destroy(); o.front?.destroy(); o.fl?.destroy(); o.need?.destroy(); } this.objSprites.clear(); this.occ.clear(); this.applySeason(); this.flames = this.flames.slice(0, 1);
     for (const c of Object.values(this.catsOn)) this.dropCat(c); this.catsOn = {};
-    for (const o of S.objs) this.spawnObj(o); this.buildDen(); this.buildEve(); this.st.castle.im.setFrame(this.fr(S.flags.castle ? 'castle' : 'castle0'));
+    for (const o of S.objs) this.spawnObj(o); this.buildDen(); this.buildHatch(); this.buildEve(); this.st.castle.im.setFrame(this.fr(S.flags.castle ? 'castle' : 'castle0'));
     for (const id of CAT_ORDER) if (S.cats[id]?.in) this.spawnCat(id); if (S.visitor) this.spawnVisitor(S.visitor, true);
     this.buildMarket(); this.drawItems(); this.st.barrel.im.setFrame(S.q > 0 ? 'barrel' : 'barrel0'); this.placeParty();
   }
@@ -108,7 +109,7 @@ export class Valley extends Phaser.Scene {
     this.map.keys.forEach(([c, x, y], i) => { if (!S.keys.includes(i)) this.itemSprites.push({ keycap: i, d: { x: tileC(x), y: tileC(y) }, im: this.add.image(tileC(x), tileC(y), 'a', 'key' + c).setDepth(tileC(y)) }); }); this.drawFavItems();
   }
   async endDay(where = 'home') {
-    if (this.ending) return; this.ending = true; this.nap = false; this.setMode(null); this.fishing = null; UI.hush(true); sfx('sleep'); play(null); this.cameras.main.fadeOut(500, 16, 49, 47); await wait(560);
+    if (this.ending) return; this.ending = true; this.nap = false; this.hopOff(); this.dropCell(); this.setMode(null); this.fishing = null; UI.hush(true); sfx('sleep'); play(null); this.cameras.main.fadeOut(500, 16, 49, 47); await wait(560);
     const lines = [], left = Math.max(0, 18 * 60 - Math.max(S.min, 8 * 60)) / 60, wake = where === 'carried' ? [`You fell asleep in the ${isSpring() ? 'grass' : 'snow'}. Someone in white mittens carried you home. She’ll deny it.`] : where === 'castle' ? ['You fell asleep in the castle. Eight paws carried you home, badly.'] : [];
     // cats finish the working day without you
     const got = { shrimp: 0, twig: 0, card: 0 }; let farmers = 0;
@@ -134,7 +135,7 @@ export class Valley extends Phaser.Scene {
   }
 
   // ================================================================ world queries
-  solid(x, y) { const M = this.map; if (x >= CX - 1) return this.denSolid(x - CX, y); if (x >= RX) return M.room.solid[y]?.[x - RX] !== '0'; if (this.isWater(x, y)) return true; return M.solid[y]?.[x] !== '0' || this.occ.has(key(x, y)); }
+  solid(x, y) { const M = this.map; if (x >= CL - 2) return this.cellSolid(x, y); if (x >= CX - 1) return this.denSolid(x - CX, y); if (x >= RX) return M.room.solid[y]?.[x - RX] !== '0'; if (this.isWater(x, y)) return true; return M.solid[y]?.[x] !== '0' || this.occ.has(key(x, y)); }
   blocked(x, y) { for (const [a, b] of [[-5, -3], [5, -3], [-5, 1], [5, 1]]) if (this.solid(Math.floor((x + a) / T), Math.floor((y + b) / T))) return true; return false; }
   route(sx, sy, ok, max = 2600) {
     const from = new Map([[key(sx, sy), null]]), qq = [[sx, sy]]; let n = 0;
@@ -162,6 +163,7 @@ export class Valley extends Phaser.Scene {
     if (id && this.show) return;
     this.mode = id; this.path = null; this.byPtr = false; this.cursor.setVisible(!!id); this.ghost.setVisible(!!id && id !== 'knock'); if (!id) return UI.prompt('');
     if (this.p.den) { if (id !== 'knock') this.ghost.setFrame(BY_ID[id].icon); return; }
+    if (this.p.cell) { this.setMode(null); return toast('There are enough boxes down here.', 'crate'); }
     if (this.p.room) { this.setMode(null); return toast('Outside. Catherine is very clear about this.', 'box'); } if (id !== 'knock') this.ghost.setFrame(this.fr(BY_ID[id].icon));
   }
   aim() { if (this.byPtr && this.ptr) return [Math.floor(this.ptr.worldX / T), Math.floor(this.ptr.worldY / T)]; const [a, b] = DIRS[this.p.dir]; return [Math.floor((this.p.x + a * 14) / T), Math.floor((this.p.y - 3 + b * 13) / T)]; }
@@ -179,8 +181,8 @@ export class Valley extends Phaser.Scene {
 
   // ================================================================ interaction
   targets() {
-    const L = [], p = this.p, add = (x, y, label, fn, r = 21, w = 0) => { if (Math.abs(x - p.x) < 48 && Math.abs(y - p.y) < 48) L.push({ x, y, label, fn, r, w }); };
-    if (p.den) { this.denTargets(add); if (!p.perch) for (const c of Object.values(this.catsOn)) if (c.den) add(c.x + (c.ox || 0), c.y + (c.oy || 0) * .5 - 4, `Talk to ${CATS[c.id].name}`, () => this.talkCat(c), 24, 6); return L; }
+    const L = [], p = this.p, add = (x, y, label, fn, r = 21, w = 0) => { if (Math.abs(x - p.x) < 48 && Math.abs(y - p.y) < 48) L.push({ x, y, label, fn: () => { this.hopOff(); return fn(); }, r, w }); };
+    if (p.cell) { this.cellTargets(add); return L; } if (p.den) { this.denTargets(add); this.hatchTargets(add); if (!p.perch) for (const c of Object.values(this.catsOn)) if (c.den) add(c.x + (c.ox || 0), c.y + (c.oy || 0) * .5 - 4, `Talk to ${CATS[c.id].name}`, () => this.talkCat(c), 24, 6); return L; }
     if (p.room) {
       const R = RX * T; if (this.bossAt === 'desk') add(R + 144, 98, 'Talk to Catherine', () => this.talkBoss(), 34, 6); if (this.bossAt === 'cushion') add(R + 58, 104, 'Join Catherine', () => this.joinNap(), 26, 4);
       add(R + 232, 70, 'Use laptop', () => { UI.terminal(); }, 26); add(R + 265, 108, 'Feast barrel', () => this.barrel(), 24); add(R + 34, 54, 'Fireplace', () => say('shwimp', ['The floor is warm here. This is the best floor.']), 22); add(R + 86, 54, 'Bookshelf', () => say('shwimp', [pick(['“Moby Dick.” One star. Not enough about the fish.', '“The Art of the Nap.” The pages are blank. Brilliant.', '“Who Moved My Cheese?” I did.', '“Crime and Punishment.” I skipped the second half.'])]), 22);
@@ -208,11 +210,11 @@ export class Valley extends Phaser.Scene {
   }
   act() {
     if (!this.playing || ui.busy || this.ending) return; if (this.show) return this.myRocket(); if (this.nap) return this.wake(); if (this.fishing) return this.swat(); if (this.p.lock > 0) return; if (performance.now() - (ui.closedAt || 0) < 160) return;
-    if (this.mode) return this.placeNow(); this.path = null; const t = this.best(); if (t) t.fn(); else { sfx('meow', 'shwimp'); this.emote(this.p, 'note'); }
+    if (this.mode) return this.placeNow(); this.path = null; const t = this.best(); if (t) t.fn(); else if (!this.cellAct()) { sfx('meow', 'shwimp'); this.emote(this.p, 'note'); }
   }
   tap(ptr) {
     if (!this.playing || ui.busy || this.ending) return; this.ptr = ptr; this.byPtr = true; if (this.show) return this.myRocket(ptr.worldX, ptr.worldY); if (this.nap) return this.wake(); if (this.fishing) { const h = this.fishing.h; if (Math.hypot(ptr.worldX - h.x, ptr.worldY - h.y + 20) < 60) return this.swat(); this.stopFish(); } if (this.mode) return this.placeNow(); if (this.p.lock > 0) return;
-    const x = ptr.worldX, y = ptr.worldY, p = this.p; if (Math.hypot(x - this.me.x, y - this.me.y + 9) < 10) return this.boop(); if (p.perch) this.hopDown();
+    const x = ptr.worldX, y = ptr.worldY, p = this.p; if (p.cell && this.tapDoor(x, y)) return; if (Math.hypot(x - this.me.x, y - this.me.y + 9) < 10) return this.boop(); if (p.perch) this.hopDown(); if (this.tapCell(x, y)) return;
     // what did they mean?
     const save_ = [p.x, p.y]; p.x = x; p.y = y; const near = this.targets().filter(t => Math.hypot(t.x - x, t.y - 5 - y) < Math.max(17, t.r - 4)).sort((a, b) => (Math.hypot(a.x - x, a.y - 5 - y) - a.w) - (Math.hypot(b.x - x, b.y - 5 - y) - b.w))[0]; [p.x, p.y] = save_;
     const s = this.tileOf(p), tx = Math.floor(x / T), ty = Math.floor(y / T); let r;
@@ -236,7 +238,7 @@ export class Valley extends Phaser.Scene {
   purr(o) { this.face(tileC(o.x), tileC(o.y)); if (!this.use(1)) return; this.pose('purr', .5, () => { o.p = 1; const e = this.objSprites.get(key(o.x, o.y)); if (e) { this.emote({ x: e.im.x, y: e.im.y + 4 }, 'heart'); this.tweens.add({ targets: e.im, scaleY: 1.15, duration: 120, yoyo: true }); } }); sfx('purr'); }
   harvest(o) { this.face(tileC(o.x), tileC(o.y)); this.pose('scratch', .3, () => { if (!o.f) return; o.f = 0; S.tot.harvest += 3; const e = this.redrawObj(o); this.gain('shrimp', 3, e.im.x, e.im.y - 16); this.tweens.add({ targets: e.im, scaleX: 1.1, duration: 90, yoyo: true }); }); sfx('scratch'); }
   boop() { S.tot.boops++; this.fav('boop'); sfx('meow', 'shwimp'); this.emote(this.p, 'heart'); this.path = null; this.cheer(); if (addCard('boop')) return; if (S.tot.boops % 5 === 0) toast(pick(['Blep. Hold my nose if you dare.', 'You have two seconds.', 'Okay, you can stay.', 'You called? I brought my own.']), 'src:cards/face-shwimp.png'); }
-  async pspsps() { toast(Object.keys(this.catsOn).length ? 'pspsps. Everyone pretends not to hear. Then everyone comes.' : 'pspsps. The valley considers this.', 'ask'); sfx('meow', pick(CAT_ORDER)); if (this.p.den) return this.callCourt(); this.summon = performance.now() + 14000; for (const c of Object.values(this.catsOn)) if (!c.visitor) { c.task = null; c.inBox = false; } }
+  async pspsps() { toast(Object.keys(this.catsOn).length ? 'pspsps. Everyone pretends not to hear. Then everyone comes.' : 'pspsps. The valley considers this.', 'ask'); sfx('meow', pick(CAT_ORDER)); if (this.p.cell) return; if (this.p.den) return this.callCourt(); this.summon = performance.now() + 14000; for (const c of Object.values(this.catsOn)) if (!c.visitor) { c.task = null; c.inBox = false; } }
   enterKey() { if (!S.flags.enter) return; this.rain(60); sfx('gold'); if (!S.used.enter) { S.used.enter = 1; S.shrimp += 8; toast('You pressed ENTER. Production is now shrimp. +8', 'keyE'); UI.refresh(); } }
 
   // ---------------------------------------------------------------- fishing
@@ -267,7 +269,7 @@ export class Valley extends Phaser.Scene {
 
   // ---------------------------------------------------------------- places
   async enter(into) {
-    if (this.moving || this.show) return; this.moving = true; sfx('door'); this.setMode(null); this.path = null; this.held.clear(); this.cameras.main.fadeOut(220, 16, 32, 31); await wait(240); const p = this.p; p.room = into; p.den = false;
+    if (this.moving || this.show) return; this.moving = true; this.hopOff(); sfx('door'); this.setMode(null); this.path = null; this.held.clear(); this.cameras.main.fadeOut(220, 16, 32, 31); await wait(240); const p = this.p; p.room = into; p.den = false;
     if (into) Object.assign(p, { x: RX * T + 144, y: 176, dir: 'u' }); else Object.assign(p, { x: 480, y: 210, dir: 'd' }); p.vx = p.vy = 0; this.bounds(); this.placeBoss(); this.snapCam = true; this.cameras.main.fadeIn(300, 16, 32, 31); this.moving = false;
     if (into && S.hat === 'crown' && this.bossAt === 'desk' && !S.cards.includes('royal-audience')) { await wait(400); await cut('royal-audience', 'catherine-ceo', ['That’s a crown. You’re wearing a crown. In my office.', 'Give it here. …It fits. Obviously it fits.', 'You may have it back. I’ve made my point.']); }
   }
@@ -295,7 +297,7 @@ export class Valley extends Phaser.Scene {
     if (S.q < 1) return say('shwimp', ['Empty, except for a paw print. Could be anyone’s.']); if (S.used.steal) return say(null, ['A new note on the barrel: “I counted them. —C.”']); if (await choose(null, 'The Christmas feast reserves. A sign says DO NOT. It doesn’t say what.', ['Take one', 'Be good'])) return;
     S.used.steal = 1; this.gain('shrimp', 1, this.p.x, this.p.y - 8); await cut('shrimp-heist', 'shwimp', ['Go go go go go.']); if (this.bossAt === 'desk') await say('catherine', [pick(['I saw that.', 'You ran directly past my desk.', 'I have a chair facing the barrel, Shwimp.'])]);
   }
-  startNap() { if (!this.playing || ui.busy || this.nap || this.show || this.fishing || this.p.lock > 0) return; if (this.p.room && !this.p.den && this.bossAt === 'desk') return toast('Not in front of the boss. She’ll want one too.', 'zzz'); this.setMode(null); this.path = null; this.nap = true; S.tot.naps++; sfx('purr'); this.napT = 0; }
+  startNap() { if (!this.playing || ui.busy || this.nap || this.show || this.fishing || this.p.lock > 0) return; if (this.fighting()) return toast('He’s right there.', 'vac_mad'); this.hopOff(); if (this.p.room && !this.p.den && !this.p.cell && this.bossAt === 'desk') return toast('Not in front of the boss. She’ll want one too.', 'zzz'); this.setMode(null); this.path = null; this.nap = true; S.tot.naps++; sfx('purr'); this.napT = 0; }
   wake() { this.nap = false; sfx('meow', 'shwimp'); addCard('nap'); }
 
   // ---------------------------------------------------------------- Catherine
@@ -411,17 +413,17 @@ export class Valley extends Phaser.Scene {
     const dt = Math.min(.05, ms / 1000), p = this.p, cam = this.cameras.main; this.speed = this.nap ? 5 : 1;
     if (!this.playing) { this.titlePan += dt * .11; cam.scrollX = 470 + Math.sin(this.titlePan) * 90 - this.vw / 2; cam.scrollY = 250 + Math.sin(this.titlePan * .7) * 40 - this.vh / 2; this.boss.setPosition(-99, -99); this.showMe(384, 262, 'z' + (Math.floor(time / 900) % 2), false, 'z'); play(isSpring() ? 'spring' : 'title'); this.ambience(dt, time, 1215); return; }
     const live = !ui.busy && !this.ending;
-    document.body.classList.toggle('sky', this.show?.phase === 'sky'); if (live) { if (this.show) this.showTick(dt); else this.tick(dt); this.movement(dt); this.pickups(); this.favTick(dt, time); this.denTick(dt); this.flyTick(dt, time); if (!this.show) this.marketTick(dt, time); for (const c of Object.values(this.catsOn)) this.updateCat(c, dt); } else this.held.clear();
+    document.body.classList.toggle('sky', this.show?.phase === 'sky'); if (live) { if (this.show) this.showTick(dt); else if (p.cell) this.cellTick(dt, time); else this.tick(dt); this.movement(dt); this.pickups(); this.favTick(dt, time); this.denTick(dt); this.flyTick(dt, time); if (!this.show) this.marketTick(dt, time); if (!p.cell) for (const c of Object.values(this.catsOn)) this.updateCat(c, dt); } else this.held.clear();
     this.drawFish(live ? dt : 0); this.animateMe(dt, time, live); this.placeBoss(); if (this.bossAt === 'cushion' && Math.floor(time / 1100) % 2) this.boss.setFrame('catherine_z1'); else if (this.bossAt !== 'cushion' && time % 5200 < 160) this.boss.setFrame('catherine_purr');
     // camera
-    const tx = p.x - this.vw / 2, ty = p.y - (this.show ? 58 : 10) - this.vh / 2, k = this.snapCam ? 1 : 1 - Math.exp(-dt * 7); this.snapCam = false; this.cx = (this.cx ?? tx) + (tx - (this.cx ?? tx)) * k; this.cy = (this.cy ?? ty) + (ty - (this.cy ?? ty)) * k; if (Math.hypot(tx - this.cx, ty - this.cy) > 400) { this.cx = tx; this.cy = ty; }
+    const eye = this.look || p, tx = eye.x - this.vw / 2, ty = eye.y - (this.show ? 58 : 10) - this.vh / 2, k = this.snapCam ? 1 : 1 - Math.exp(-dt * 7); this.snapCam = false; this.cx = (this.cx ?? tx) + (tx - (this.cx ?? tx)) * k; this.cy = (this.cy ?? ty) + (ty - (this.cy ?? ty)) * k; if (Math.hypot(tx - this.cx, ty - this.cy) > 400) { this.cx = tx; this.cy = ty; }
     const b = this.view; this.cx = Phaser.Math.Clamp(this.cx, b.x, b.x + b.w - this.vw); this.cy = Phaser.Math.Clamp(this.cy, b.y, b.y + b.h - this.vh); cam.setScroll(this.cx, this.cy);
     // prompts and build ghost
     if (live) {
       if (this.mode) { const [x, y] = this.aim(), ok = this.mode === 'knock' ? p.den ? !!this.denAt(x - CX, y) : this.objSprites.has(key(x, y)) : this.canPlace(x, y); this.cursor.setPosition(tileC(x), tileC(y)).setTint(ok ? 0x9cf0a0 : 0xff8a7a); this.ghost.setPosition(...(p.den && this.mode !== 'knock' ? [(CX + this.denLeft(x, BY_ID[this.mode].w) + BY_ID[this.mode].w / 2) * T, BY_ID[this.mode].wall ? 39 : (y + 1) * T - 1] : [tileC(x), (y + 1) * T - 1])).setTint(ok ? 0xffffff : 0xff8a7a); UI.prompt(this.mode === 'knock' ? 'Knock over' + UI.stopKey('Stop') : `Place ${BY_ID[this.mode].name.toLowerCase()}` + UI.stopKey('Stop')); }
-      else if (this.show) UI.prompt(this.show.phase === 'sky' && this.show.t < 34 ? 'Launch a rocket' : ''); else if (this.nap) UI.prompt('Wake up'); else if (this.fishing) UI.prompt('Swat!' + UI.stopKey('Leave')); else { const t = p.lock > 0 || this.fishRest ? null : this.best(); UI.prompt(t ? t.label : ''); }
+      else if (this.show) UI.prompt(this.show.phase === 'sky' && this.show.t < 34 ? 'Launch a rocket' : ''); else if (this.nap) UI.prompt('Wake up'); else if (this.fishing) UI.prompt('Swat!' + UI.stopKey('Leave')); else { const t = p.lock > 0 || this.fishRest ? null : this.best(); UI.prompt(t ? t.label : p.lock > 0 ? '' : this.cellPrompt()); }
     }
-    this.guide(time); play(this.show ? this.show.phase === 'sky' || this.show.phase === 'end' ? 'newyear' : null : S.flags.party === S.day ? 'party' : p.den && S.flags.record ? S.flags.record : p.room ? 'office' : this.stall?.seller && !this.nap ? 'market' : S.min > 1110 || this.nap ? 'night' : isSpring() ? 'spring' : 'day'); this.ambience(dt, time, p.room ? 720 : S.min); if ((this.hudT = (this.hudT || 0) - dt) < 0) { this.hudT = .25; UI.refresh(); }
+    this.guide(time); play(this.show ? this.show.phase === 'sky' || this.show.phase === 'end' ? 'newyear' : null : S.flags.party === S.day ? 'party' : p.cell ? this.fighting() ? 'boss' : 'cellar' : p.den && S.flags.record ? S.flags.record : p.room ? 'office' : this.stall?.seller && !this.nap ? 'market' : S.min > 1110 || this.nap ? 'night' : isSpring() ? 'spring' : 'day'); this.ambience(dt, time, p.room ? 720 : S.min); if ((this.hudT = (this.hudT || 0) - dt) < 0) { this.hudT = .25; UI.refresh(); }
   }
   // bouncing marker over whatever the current pitch needs
   guide(time) {
@@ -429,6 +431,7 @@ export class Valley extends Phaser.Scene {
     if (this.padIm && S.min >= 1140) t = this.show || ui.busy ? null : this.p.den ? [MID, 170] : this.p.room ? [RX * T + 144, 166] : [this.pad.x, this.pad.y - 36];
     if (isSpring() && !S.flags.picnic && !this.picnic && !ui.busy && (!S.flags.picnicAsk || this.goalReady())) t = this.p.den ? [MID, 170] : this.p.room ? [RX * T + 144, 14] : [480, 143];
     if (!t && this.stall?.seller && !S.used.mk && !this.p.room && !ui.busy) t = [this.stall.x, this.stall.y - 64];
+    if (!t && this.p.den && S.cel.heard && !S.cel.seen && !ui.busy) t = [(CX + 16) * T, 11 * T - 14]; if (this.p.cell) t = null;
     this.arrow.setVisible(!!t); if (t) this.arrow.setPosition(t[0], t[1] + y0);
   }
   tick(dt) {
@@ -437,17 +440,17 @@ export class Valley extends Phaser.Scene {
     if (this.padIm) { if (before < 1140 && S.min >= 1140) toast('Everyone is drifting toward the plaza.', 'rockets', 7000); if (before < 1200 && S.min >= 1200) toast('Eight o’clock. Somebody should light that fuse.', 'rockets', 7000); } else if (before < 1350 && S.min >= 1350) toast('Getting late. Your little house is by the plaza.', 'zzz', 5000); if (S.min >= 1440) this.endDay(this.p.den ? 'castle' : this.p.room ? 'office' : 'carried'); S.x = this.p.den ? 552 : this.p.room ? 480 : this.p.x; S.y = this.p.den ? 436 : this.p.room ? 212 : this.p.y;
   }
   movement(dt) {
-    const p = this.p, H = this.held; if (p.lock > 0) { p.lock -= dt; if (p.lock <= 0) { p.pose = null; const f = p.then; p.then = null; f?.(); } p.vx = p.vy = 0; return; } if (this.nap) return; let x = 0, y = 0;
+    const p = this.p, H = this.held; if (this.moving && p.cell) return; if (p.lock > 0) { p.lock -= dt; if (p.lock <= 0) { p.pose = null; const f = p.then; p.then = null; f?.(); } p.vx = p.vy = 0; return; } if (this.nap) return; let x = 0, y = 0;
     if (H.has('a') || H.has('arrowleft')) x--; if (H.has('d') || H.has('arrowright')) x++; if (H.has('w') || H.has('arrowup')) y--; if (H.has('s') || H.has('arrowdown')) y++;
     if (p.perch) { if (!x && !y && !this.path) { p.vx = p.vy = 0; p.moving = false; return; } this.hopDown(); }
     if (x || y) { this.path = null; this.byPtr = false; } else if (this.path) { if (!this.path.length) { this.path = null; if (this.goal) { const g = this.goal; this.goal = null; this.face(g.x, g.y); p.vx = p.vy = 0; return g.fn(); } } else { const [tx, ty] = this.path[0], dx = tileC(tx) - p.x, dy = tileC(ty) + 3 - p.y, d = Math.hypot(dx, dy); if (d < 3) this.path.shift(); else { x = dx / d; y = dy / d; } } }
-    const run = (H.has('shift') || (this.path?.length > 9)) && S.energy > 1 && (x || y), v = run ? 118 : 72, n = Math.hypot(x, y) || 1; if (run && H.has('shift')) S.energy = Math.max(0, S.energy - dt * 5); else if (!(x || y)) S.energy = Math.min(100, S.energy + dt * .8);
+    const run = !p.ride && (H.has('shift') || (this.path?.length > 9)) && S.energy > 1 && (x || y), v = p.ride ? 132 : run ? 118 : 72, n = Math.hypot(x, y) || 1; if (run && H.has('shift')) S.energy = Math.max(0, S.energy - dt * 5); else if (!(x || y)) S.energy = Math.min(100, S.energy + dt * .8);
     // claws out to get going on ice, then slide
-    const ice = !p.room && !isSpring() && this.map.kind[Math.floor(p.y / T)]?.[Math.floor(p.x / T)] === '2' && !this.path, push = (x || y) && Math.hypot(p.vx, p.vy) < 45, a = Math.min(1, dt * (ice ? push ? 9 : 2.2 : 16)); p.vx += (x / n * v - p.vx) * a; p.vy += (y / n * v - p.vy) * a; if (!x && !y && Math.hypot(p.vx, p.vy) < 2) p.vx = p.vy = 0; // only when coasting: on ice at 120 fps the first push is smaller than this
+    const ice = !p.room && !isSpring() && this.map.kind[Math.floor(p.y / T)]?.[Math.floor(p.x / T)] === '2' && !this.path, push = (x || y) && Math.hypot(p.vx, p.vy) < 45, a = Math.min(1, dt * (p.ride ? 5 : ice ? push ? 9 : 2.2 : 16)); p.vx += (x / n * v - p.vx) * a; p.vy += (y / n * v - p.vy) * a; if (!x && !y && Math.hypot(p.vx, p.vy) < 2) p.vx = p.vy = 0; // only when coasting: on ice at 120 fps the first push is smaller than this
     if (x || y) p.dir = Math.abs(x) >= Math.abs(y) - .01 && x ? (x < 0 ? 'l' : 'r') : y < 0 ? 'u' : 'd'; p.moving = !!(x || y); p.run = run; const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt, stuck = this.blocked(p.x, p.y);
     if (stuck || !this.blocked(nx, p.y)) p.x = nx; else p.vx = 0; if (stuck || !this.blocked(p.x, ny)) p.y = ny; else p.vy = 0;
-    const d = Math.hypot(p.vx, p.vy) * dt; if (d) { p.idle = 0; if ((this.padD += d) > 11) { this.padD = 0; sfx('step'); if (!p.room && !isSpring() && this.map.kind[Math.floor(p.y / T)]?.[Math.floor(p.x / T)] === '0') { const q = this.pads[this.padI++ % this.pads.length]; q.setPosition(Math.round(p.x + (this.padI % 2 ? 3 : -3)), Math.round(p.y)).setAlpha(.75); } } } else { p.idle += dt; if (p.idle > 30) addCard('watch'); }
-    if (p.den) { if (p.y > 182 && Math.abs(p.x - MID) < 18) this.enterDen(false); return; } if (S.flags.castle && !p.room && p.dir === 'u' && p.moving && p.y < 429 && p.y > 412 && Math.abs(p.x - tileC(DOOR[0])) < 8) return this.enterDen(true);
+    const d = Math.hypot(p.vx, p.vy) * dt; if (d) { p.idle = 0; if ((this.padD += d) > 11) { this.padD = 0; if (!p.ride) sfx('step'); if (!p.ride && !p.room && !isSpring() && this.map.kind[Math.floor(p.y / T)]?.[Math.floor(p.x / T)] === '0') { const q = this.pads[this.padI++ % this.pads.length]; q.setPosition(Math.round(p.x + (this.padI % 2 ? 3 : -3)), Math.round(p.y)).setAlpha(.75); } } } else { p.idle += dt; if (p.idle > 30) addCard('watch'); }
+    if (p.cell) return this.cellDoors(); if (p.den) { if (p.y > 182 && Math.abs(p.x - MID) < 18) this.enterDen(false); return; } if (S.flags.castle && !p.room && p.dir === 'u' && p.moving && p.y < 429 && p.y > 412 && Math.abs(p.x - tileC(DOOR[0])) < 8) return this.enterDen(true);
     if (p.room && p.y > 182 && Math.abs(p.x - (RX * T + 144)) < 18) this.enter(false); else if (!p.room && p.y < 197 && Math.abs(p.x - 480) < 9 && p.dir === 'u' && p.moving) this.enter(true);
   }
   pickups() {
@@ -456,8 +459,8 @@ export class Valley extends Phaser.Scene {
   animateMe(dt, time, live) {
     const p = this.p; if (live) p.t += dt * (p.run ? 13 : 8.5); let f = 'd0', flip = false, view = p.dir; if (this.nap) { f = 'z' + (Math.floor(time / 700) % 2); view = 'z'; } else if (p.pose === 'swat') { const F = this.fishing; f = 'swat' + (!F?.n || F.pause <= 0 ? 0 : F.pause > .27 ? 1 : 2); flip = F?.h.x > p.x + 4; view = flip ? 'r' : 'l'; }
     else if (p.perch && !p.pose) { f = p.happy > 0 ? 'happy' + (p.happy % .3 > .15 ? 1 : 0) : time % 4000 < 180 ? 'purr' : 'sit'; view = 'd'; }
-    else if (p.pose === 'scratch') { f = 'scratch' + Math.floor(time / 110) % 2; view = 'u'; } else if (p.pose) { f = p.pose; view = f[0] === 'u' ? 'u' : 'd'; } else if (p.happy > 0 && !p.moving) { f = 'happy' + (p.happy % .3 > .15 ? 1 : 0); view = 'd'; } else if (p.moving && live) { f = (p.dir === 'l' || p.dir === 'r' ? 's' : p.dir) + [0, 1, 0, 2][Math.floor(p.t) % 4]; flip = p.dir === 'r'; } else if (p.idle > 5) { f = time % 4000 < 180 || p.idle > 18 ? 'purr' : 'sit'; view = 'd'; } else { f = (p.dir === 'l' || p.dir === 'r' ? 's' : p.dir) + '0'; flip = p.dir === 'r'; if (p.dir === 'd' && time % 3600 < 130) f = 'purr'; }
-    if (live) { p.happy = p.moving ? 0 : Math.max(0, (p.happy || 0) - dt); p.mouth = Math.max(0, (p.mouth || 0) - dt); } if (p.mouth > 0 && f[0] === 's' && f.length === 2) f = 'carry' + f[1]; const q = p.perch; this.showMe(q ? q.x : p.x, q ? q.y : p.y, f, flip, view, q?.depth);
+    else if (p.pose === 'scratch') { f = 'scratch' + Math.floor(time / 110) % 2; view = 'u'; } else if (p.pose) { f = p.pose; flip = f === 'swat1' && !!p.flipPose; view = f === 'swat1' ? flip ? 'r' : 'l' : f[0] === 'z' ? 'z' : f[0] === 'u' ? 'u' : 'd'; } else if (p.happy > 0 && !p.moving) { f = 'happy' + (p.happy % .3 > .15 ? 1 : 0); view = 'd'; } else if (p.moving && live) { f = (p.dir === 'l' || p.dir === 'r' ? 's' : p.dir) + [0, 1, 0, 2][Math.floor(p.t) % 4]; flip = p.dir === 'r'; } else if (p.idle > 5) { f = time % 4000 < 180 || p.idle > 18 ? 'purr' : 'sit'; view = 'd'; } else { f = (p.dir === 'l' || p.dir === 'r' ? 's' : p.dir) + '0'; flip = p.dir === 'r'; if (p.dir === 'd' && time % 3600 < 130) f = 'purr'; }
+    if (live) { p.happy = p.moving ? 0 : Math.max(0, (p.happy || 0) - dt); p.mouth = Math.max(0, (p.mouth || 0) - dt); } if (p.mouth > 0 && f[0] === 's' && f.length === 2) f = 'carry' + f[1]; if (p.ride) return this.drawRide(live ? dt : 0, time); const q = p.perch; this.showMe(q ? q.x : p.x, q ? q.y : p.y, f, flip, view, q?.depth);
   }
   showMe(x, y, f, flip, view, depth = y) {
     this.me.setFrame('shwimp_' + f).setFlipX(flip).setPosition(x, y).setDepth(depth).setVisible(!this.p.hidden); this.shadow.setPosition(x, y).setVisible(!this.p.hidden && depth === y); const h = !this.p.hidden && S.hat; this.hatIm.setVisible(!!h); if (!h) return; const bob = f === 'happy1' ? -4 : f === 'happy0' ? -1 : /^[du][12]$/.test(f) ? 1 : 0; let ox = 0, oy = -11 + bob; if (view === 'l' || view === 'r') { ox = view === 'l' ? -6 : 6; oy = -12 + bob; } if (view === 'z') { ox = -7; oy = -6; } if (h === 'halo') oy -= 6; if (h === 'shrimp') oy += 1; this.hatIm.setFrame('hat_' + h).setFlipX(flip).setPosition(x + ox, y + oy).setDepth(depth + .1);
@@ -468,12 +471,12 @@ export class Valley extends Phaser.Scene {
     this.flames.forEach((f, i) => f.setFrame('flame' + Math.floor(time / 130 + i) % 3)); this.twinkles.forEach((t, i) => t.setVisible((i < 16 || !isSpring()) && (Math.floor(time / 420) + i) % 4 !== 0)); for (const e of this.objSprites.values()) if (e.o.t === 'pinwheel') e.im.setFrame('pinwheel' + Math.floor(time / (this.spinT > performance.now() ? 60 : 340) + e.o.x) % 2); for (const i of this.itemSprites) if (i.keycap != null) i.im.y = i.d.y - 3 + Math.sin(time / 260) * 2; for (const q of this.pads) if (q.alpha > 0) q.alpha -= dt * .055;
     if ((this.puff -= dt) < 0) { this.puff = .7; for (const [x, y, c] of [[515, 82, 0xdfe6ee], [100 + rnd(0, 70), 130 + rnd(-10, 22), 0xffffff]]) { const s = this.add.image(x + rnd(-2, 2), y, 'a', 'dot').setDepth(5000).setTint(c).setScale(2).setAlpha(.75); this.tweens.add({ targets: s, y: y - 34, x: x + rnd(2, 16), scale: 4, alpha: 0, duration: 2600, onComplete: () => s.destroy() }); } }
     // light: one low-res canvas, punched with stepped lamp circles. It sits on the world's pixel grid (ox, oy), so lamps stay put while the camera glides
-    const h = min / 60, C = [[0, [20, 28, 74, .62]], [6.6, [60, 50, 110, .34]], [8, [255, 210, 150, 0]], [15.6, [255, 170, 90, 0]], [17.2, [240, 120, 80, .22]], [18.6, [58, 44, 112, .46]], [20.5, [20, 28, 74, .62]], [24, [16, 22, 64, .66]]]; let i = 0; while (i < C.length - 2 && h >= C[i + 1][0]) i++; const [a, ca] = C[i], [b, cb] = C[i + 1], k = Phaser.Math.Clamp((h - a) / (b - a), 0, 1), col = ca.map((v, n) => v + (cb[n] - v) * k), g = this.dark.context, ox = Math.floor(cam.scrollX), oy = Math.floor(cam.scrollY), dw = this.dark.width, dh = this.dark.height, al = room ? (S.min > 1080 ? .3 : 0) : this.show ? .88 : col[3]; this.darkIm.setVisible(al > .01).setPosition(ox, oy); if (al <= .01) return;
-    g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.clearRect(0, 0, dw, dh); g.fillStyle = room ? `rgba(40,24,60,${al})` : `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${al.toFixed(3)})`; g.fillRect(0, 0, dw, dh);
-    const L = this.p.den && room ? [[MID, 100, 90], [CX * T + 213, 24, 46], [MID, 180, 46], ...(S.den || []).filter(o => BY_ID[o.t].light).map(o => [(CX + o.x + .5) * T, (o.y + 1) * T - 22, 46])] : room ? [[RX * T + 34, 44, 90], [RX * T + 168, 66, 64], [RX * T + 232, 44, 34], [RX * T + 27, 140, 46]] : [[449, 172, 46], [523, 172, 46], [480, 176, 46], [592, 246, 90], [384, 236, 34], [this.me.x, this.me.y - 8, 20]]; if (!room) { for (const { o, im } of this.objSprites.values()) { const lv = levelOf(o), r = lv > 1 ? (lv > 2 ? 34 : 20) : BY_ID[o.t].light; if (r) L.push([im.x, im.y - (o.t === 'fire' ? 10 : 20), r]); } if (S.flags.castle) L.push([552, 394, 64], [552, 358, 34]); for (const i of this.itemSprites) if (i.fav && i.im.visible) L.push([i.d.x, i.d.y, 34]); }
+    const h = min / 60, C = [[0, [20, 28, 74, .62]], [6.6, [60, 50, 110, .34]], [8, [255, 210, 150, 0]], [15.6, [255, 170, 90, 0]], [17.2, [240, 120, 80, .22]], [18.6, [58, 44, 112, .46]], [20.5, [20, 28, 74, .62]], [24, [16, 22, 64, .66]]]; let i = 0; while (i < C.length - 2 && h >= C[i + 1][0]) i++; const [a, ca] = C[i], [b, cb] = C[i + 1], k = Phaser.Math.Clamp((h - a) / (b - a), 0, 1), col = ca.map((v, n) => v + (cb[n] - v) * k), g = this.dark.context, ox = Math.floor(cam.scrollX), oy = Math.floor(cam.scrollY), dw = this.dark.width, dh = this.dark.height, deep = room && this.p.cell ? this.cellLights() : null, al = deep ? deep[0] : room ? (S.min > 1080 ? .3 : 0) : this.show ? .88 : col[3]; this.darkIm.setVisible(al > .01).setPosition(ox, oy); if (al <= .01) return;
+    g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.clearRect(0, 0, dw, dh); g.fillStyle = deep ? `rgba(18,10,32,${al})` : room ? `rgba(40,24,60,${al})` : `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${al.toFixed(3)})`; g.fillRect(0, 0, dw, dh);
+    const L = deep ? deep[1] : this.p.den && room ? [[MID, 100, 90], [CX * T + 213, 24, 46], [MID, 180, 46], ...(S.den || []).filter(o => BY_ID[o.t].light).map(o => [(CX + o.x + .5) * T, (o.y + 1) * T - 22, 46])] : room ? [[RX * T + 34, 44, 90], [RX * T + 168, 66, 64], [RX * T + 232, 44, 34], [RX * T + 27, 140, 46]] : [[449, 172, 46], [523, 172, 46], [480, 176, 46], [592, 246, 90], [384, 236, 34], [this.me.x, this.me.y - 8, 20]]; if (!room) { for (const { o, im } of this.objSprites.values()) { const lv = levelOf(o), r = lv > 1 ? (lv > 2 ? 34 : 20) : BY_ID[o.t].light; if (r) L.push([im.x, im.y - (o.t === 'fire' ? 10 : 20), r]); } if (S.flags.castle) L.push([552, 394, 64], [552, 358, 34]); for (const i of this.itemSprites) if (i.fav && i.im.visible) L.push([i.d.x, i.d.y, 34]); }
     if (!room) this.marketLights(L); if (this.show) L.length = 0; const q = this.glow; if (!room && q.t > 0) { q.t -= dt; L.push([q.x, q.y, q.t > .55 ? 90 : q.t > .25 ? 64 : 46]); } if (!room && this.padIm) L.push([this.pad.x, this.pad.y + (this.show ? 14 : -6), 46]);
     const fl = Math.floor(time / 160) % 3 === 0 ? 1 : 0; g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; for (const [x, y, r] of L) { const X = x - ox, Y = y - oy; if (X > -r && Y > -r && X < dw + r && Y < dh + r) g.drawImage(this.lampTex[r], X - r + (r > 60 ? fl : 0), Y - r); }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al * 1.6); for (const [x, y, r] of L) if (r > 20) { const X = x - ox, Y = y - oy; if (X < -r || Y < -r || X > dw + r || Y > dh + r) continue; g.fillStyle = 'rgba(255,170,76,.07)'; for (const q of [.9, .65, .4]) { g.beginPath(); g.arc(X, Y, r * q, 0, 7); g.fill(); } } g.globalAlpha = 1; this.dark.refresh();
   }
 }
-Object.assign(Valley.prototype, favorMethods, homeMethods, castleMethods, newYearMethods, springMethods, marketMethods);
+Object.assign(Valley.prototype, favorMethods, homeMethods, castleMethods, cellarMethods, newYearMethods, springMethods, marketMethods);

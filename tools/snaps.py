@@ -62,6 +62,8 @@ def run():
     for x, h in ((4, 14), (13, 22), (24, 17), (34, 26), (45, 19), (53, 12)):  # the city, a long way off
         s.d.rectangle((x-5, 26-h, x+4, 26), fill='#5a6790'); s.px('#ffe37a', *[(x-3+i*3, 26-h+3+j*4) for i in range(2) for j in range(h//5) if (i+j+x) % 3])
     s.cat('gerald', 18, 45).cat('shwimp_sit', 41, 45, 'nest').night([(28, 40, 34)], .45); s.put('note', 29, 24).save('gerald')
-    s = Snap(*POND).cat('marge', 17, 40).cat('shwimp_z0', 41, 41).put('tea', 29, 52).night([(28, 38, 28)], .62); s.d.ellipse((40, 3, 50, 13), fill='#ffe9a0'); s.d.ellipse((37, 1, 46, 11), fill=s.im.getpixel((34, 4))); s.px('#fff0bd', (6, 5), (19, 9), (27, 4), (10, 15), (53, 19)).put('zzz', 50, 32).save('marge'); print('snapshots', 17)
+    s = Snap(*POND).cat('marge', 17, 40).cat('shwimp_z0', 41, 41).put('tea', 29, 52).night([(28, 38, 28)], .62); s.d.ellipse((40, 3, 50, 13), fill='#ffe9a0'); s.d.ellipse((37, 1, 46, 11), fill=s.im.getpixel((34, 4))); s.px('#fff0bd', (6, 5), (19, 9), (27, 4), (10, 15), (53, 19)).put('zzz', 50, 32).save('marge'); CE = Image.open(f'{A}/cellar.png').convert('RGBA')
+    s = Snap(3*288+116, 192+86, CE).put('vac_glad', 38, 44).cat('shwimp_sit', 15, 45).put('heart', 27, 22).put('bun0', 50, 24).put('bun1', 6, 24).night([(27, 36, 38)], .5); s.save('gregory')
+    s = Snap(*SNOW); s.im = Image.open(f'{A}/castle.png').convert('RGBA').crop((116, 20, 116+N, 20+N)); s.put('banner', 7, 18).put('banner', 49, 18).cat('void_u0', 11, 34).cat('nugget_purr', 48, 34).put('bang', 48, 14).put('vac_glad', 28, 52).put('shwimp_happy0', 28, 40).put('hat_lint', 28, 27); s.line('#cfdff0', 2, 44, 8, 44).line('#cfdff0', 1, 48, 9, 48).save('ride'); print('snapshots', 19)
 if __name__ == '__main__': run()
 else: run()
