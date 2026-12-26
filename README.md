@@ -80,3 +80,7 @@ Sizes, palette and rules are in the [art brief](docs/ART_BRIEF.md). What is plan
 - [Phaser](https://phaser.io) is used under the [MIT License](vendor/licenses/phaser.txt).
 - The [Jersey 10](https://fonts.google.com/specimen/Jersey+10) font is used under the [SIL Open Font License](vendor/licenses/jersey-10.txt).
 - The carols are traditional.
+
+## License
+
+The code is [MIT](LICENSE). The art and the characters are not: see the [art license](ART_LICENSE.md). Phaser and the font keep their own licenses, listed above.

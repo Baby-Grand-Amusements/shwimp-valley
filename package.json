@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "A cozy retro shrimp-farming cat colony sim starring Shwimp.",
+  "license": "MIT",
   "homepage": "https://shwimp.dev",
   "repository": {
     "type": "git",
