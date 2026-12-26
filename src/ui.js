@@ -5,6 +5,7 @@ import { homeLine, homeLevel } from './homes.js';
 import { isEve } from './newyear.js';
 import { isSpring, seasonNews, springGoal } from './spring.js';
 import { marketHud, TRAVELERS } from './market.js';
+import { cellarHud } from './cellar.js';
 import { openFavors, favorLine } from './favors.js';
 
 const root = document.getElementById('ui');
@@ -21,7 +22,7 @@ export function icon(f, crop) {
 export function blit(g, f, x, y, k = 1, flip) { const r = frames[f]?.frame; if (!r) return; const w = r.w * k, h = r.h * k; g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); if (flip) g.scale(-1, 1); g.drawImage(sheet, r.x, r.y, r.w, r.h, Math.round(-w / 2), Math.round(-h), w, h); g.restore(); }
 const img = (f, cls = 'ic', alt = '') => `<img class="${cls}" src="${icon(f)}" alt="${alt}">`;
 const face = who => who === 'shwimp' ? src('cards/face-shwimp.png') : who.startsWith('catherine') ? src(`cards/face-${who}.png`) : who === 'capy' ? icon('capy') : src(`cards/face-${who}.png`);
-const nameOf = who => ({ shwimp: 'Shwimp', catherine: 'Catherine', 'catherine-ceo': 'Catherine, CEO', capy: 'Capybara' })[who] || CATS[who]?.name || TRAVELERS[who]?.name || '';
+const nameOf = who => ({ shwimp: 'Shwimp', catherine: 'Catherine', 'catherine-ceo': 'Catherine, CEO', capy: 'Capybara', gregory: S.flags.gregory ? 'Gregory' : 'The vacuum' })[who] || CATS[who]?.name || TRAVELERS[who]?.name || '';
 
 // ------------------------------------------------------------------ modal plumbing
 const keys = []; // stack of key handlers
@@ -49,7 +50,8 @@ export function refresh() {
   const bag = [['shrimp', S.shrimp], ['twig', S.twig], ['card', S.card]]; const bs = bag.join();
   if (bs !== lastBag) { const old = lastBag.split(','); q('#bag').innerHTML = bag.map(([k, n], i) => `<span class="${+old[i * 2 + 1] < n ? 'bump' : ''}" title="${{ shrimp: 'Shrimp', twig: 'Twigs', card: 'Cardboard' }[k]}">${img(k)}${n}</span>`).join('') + (S.unlock.boxes ? `<span title="Cozy">${img('heart')}${cozy(S)}</span>` : ''); lastBag = bs; }
   const Q = QUESTS[S.q]; let h;
-  if (S.flags.party === S.day) h = '<b>Merry Christmas!</b><p>Everyone is at the big tree. Catherine too. She has something behind her back.</p>';
+  if (cellarHud()) h = cellarHud();
+  else if (S.flags.party === S.day) h = '<b>Merry Christmas!</b><p>Everyone is at the big tree. Catherine too. She has something behind her back.</p>';
   else if (isEve()) h = `<b>New Year’s Eve</b><p>${S.min >= 1440 ? 'It’s midnight. Send up some rockets!' : S.min < 1200 ? 'The rockets in the plaza are not to be lit before eight.' : 'Everyone’s in the plaza. Light the fuse!'}</p>`;
   else if (!Q && marketHud() && !S.used.mk && (S.min >= 1020 || !springGoal())) h = marketHud();
   else if (!Q && springGoal()) h = springGoal();

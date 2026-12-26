@@ -95,6 +95,7 @@ export const HATS = {
   bow: ['Hand-sewn bow', 'Five hearts with Susan'], box: ['Tiny box', 'Five hearts with Denise'], top: ['Doctorate', 'Five hearts with Professor Leonard'],
   antlers: ['Quiet antlers', 'Five hearts with Barbara'], halo: ['Borrowed halo', 'Five hearts with Vincent'], crown: ['Pond crown', 'Five hearts with Sir Reginald'], party: ['Party hat', 'Stay up on New Year’s Eve'], flower: ['Flower crown', 'Host the spring picnic'],
   cone: ['Traffic cone', 'Score eight on Lucky’s machine'], nest: ['Occupied nest', 'Win a standoff with Gerald'], lily: ['Lily pad', 'Buy it from Marge, in twigs'],
+  lint: ['Tame dust bunny', 'Meet whoever lives under the castle'],
 };
 
 // scrapbook: [title, caption, hint]
@@ -143,6 +144,8 @@ export const CARDS = {
   'snap-lucky': ['The good lid', 'You may hold it. Two paws.', 'Do business with Lucky three times.'],
   'snap-gerald': ['Somebody nods back', 'He walked all the way here for this.', 'Do business with Gerald three times.'],
   'snap-marge': ['No rush', 'They have been sitting here since the last page.', 'Do business with Marge three times.'],
+  'snap-gregory': ['Good job', 'Eleven years on the clock. First review: excellent.', 'Something is humming under the castle.'],
+  'snap-ride': ['Licensed operator', 'Zero to nap in four seconds.', 'Make a friend under the castle, then climb on.'],
   'snap-family': ['The whole box district', 'Everyone looked at the camera except everyone.', 'Do every favor for every cat.'],
   'shwimp': ['Portrait of the artist', 'Oil on canvas. Shrimp on head.', 'Fill every other page.'],
 };

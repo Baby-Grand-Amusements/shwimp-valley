@@ -17,11 +17,11 @@ const size = () => {
 (async () => {
   const boot = document.getElementById('boot');
   try {
-    const [atlas, ground, spring, room, castle, world] = await Promise.all([loadImg('atlas.png'), loadImg('ground.png'), loadImg('ground-spring.png'), loadImg('room.png'), loadImg('castle.png'), json('world.json'), document.fonts.load('20px Jersey')]);
+    const [atlas, ground, spring, room, castle, cellar, world] = await Promise.all([loadImg('atlas.png'), loadImg('ground.png'), loadImg('ground-spring.png'), loadImg('room.png'), loadImg('castle.png'), loadImg('cellar.png'), json('world.json'), document.fonts.load('20px Jersey')]);
     const [w, h, z, d] = size(); let valley;
     const game = new Phaser.Game({ type: Phaser.AUTO, parent: 'game', width: w, height: h, pixelArt: true, roundPixels: true, backgroundColor: '#10312f', banner: false, scale: { mode: Phaser.Scale.NONE, zoom: 1 / d }, input: { keyboard: false }, audio: { noAudio: true }, scene: [] });
     await new Promise(r => game.isBooted ? r() : game.events.once('ready', r));
-    game.registry.set('px', z); game.textures.addAtlas('a', atlas, world.atlas); game.textures.addImage('ground', ground); game.textures.addImage('ground-spring', spring); game.textures.addImage('room', room); game.textures.addImage('den', castle);
+    game.registry.set('px', z); game.textures.addAtlas('a', atlas, world.atlas); game.textures.addImage('ground', ground); game.textures.addImage('ground-spring', spring); game.textures.addImage('room', room); game.textures.addImage('den', castle); game.textures.addImage('cellar', cellar);
     valley = await new Promise(ready => game.scene.add('valley', Valley, true, { map: world.map, ready }));
     UI.init(atlas, world.atlas.frames, asset, { stop: () => valley.stop(), den: () => valley.p.den, build: id => valley.setMode(id), job: id => { const c = valley.catsOn[id]; if (c) c.task = null; }, save, reset: () => { reset(); location.reload(); }, rain: n => valley.rain(n), boop: () => valley.boop(), pspsps: () => valley.pspsps(), repair: () => valley.repair(), nap: () => valley.nap ? valley.wake() : valley.startNap(), act: () => valley.act() });
     let last = ''; const fit = () => { const [a, b, c, e] = size(), k = [a, b, c, e].join(); if (k === last) return; last = k; game.registry.set('px', c); game.scale.setZoom(1 / e); game.scale.resize(a, b); }; addEventListener('resize', fit); fit();
