@@ -107,7 +107,7 @@ export class Valley extends Phaser.Scene {
     this.map.keys.forEach(([c, x, y], i) => { if (!S.keys.includes(i)) this.itemSprites.push({ keycap: i, d: { x: tileC(x), y: tileC(y) }, im: this.add.image(tileC(x), tileC(y), 'a', 'key' + c).setDepth(tileC(y)) }); }); this.drawFavItems();
   }
   async endDay(where = 'home') {
-    if (this.ending) return; this.ending = true; this.nap = false; this.setMode(null); this.fishing = null; sfx('sleep'); play(null); this.cameras.main.fadeOut(500, 16, 49, 47); await wait(560);
+    if (this.ending) return; this.ending = true; this.nap = false; this.setMode(null); this.fishing = null; UI.hush(true); sfx('sleep'); play(null); this.cameras.main.fadeOut(500, 16, 49, 47); await wait(560);
     const lines = [], left = Math.max(0, 18 * 60 - Math.max(S.min, 8 * 60)) / 60, wake = where === 'carried' ? [`You fell asleep in the ${isSpring() ? 'grass' : 'snow'}. Someone in white mittens carried you home. She’ll deny it.`] : where === 'castle' ? ['You fell asleep in the castle. Eight paws carried you home, badly.'] : [];
     // cats finish the working day without you
     const got = { shrimp: 0, twig: 0, card: 0 }; let farmers = 0;
@@ -127,7 +127,7 @@ export class Valley extends Phaser.Scene {
     if (S.flags.party !== S.day) { const ask = Object.entries(openFavors()).filter(([, v]) => v === 'new').map(([k]) => CATS[k].name); if (ask.length) lines.push(`${ask.length > 1 ? ask.slice(0, -1).join(', ') + ' and ' + ask.at(-1) + ' have favors' : ask[0] + ' has a favor'} to ask you.`); }
     S.min = 420; S.energy = 100; S.used = {}; S.mail = true; this.scatter(); Object.assign(this.p, { room: false, den: false, perch: null, hidden: false, x: 384, y: 262, dir: 'd', vx: 0, vy: 0, lock: 0, pose: null }); this.path = null; S.x = 384; S.y = 262; this.rebuild(); this.bounds(); save();
     const d = dateOf(), to = 25 - d.d; let sub = S.flags.party === S.day ? 'Merry Christmas, Shwimp.' : S.flags.xmas ? seasonNews() || 'No meetings today.' : d.again ? 'It is December 24. Again. Catherine has extended December. She can do that.' : to === 1 ? 'One sleep until Christmas.' : `${to} sleeps until Christmas. Fourteen, if you count naps.`;
-    sfx('morning'); this.cameras.main.fadeIn(1, 16, 49, 47); await dayCard(d.label.replace('Dec', 'December').replace('Jan', 'January').replace('Mar', 'March').replace('Apr', 'April').replace('Jun', 'June').replace('Jul', 'July').replace('Aug', 'August'), [sub, ...wake, ...lines]); this.ending = false; UI.refresh();
+    sfx('morning'); this.cameras.main.fadeIn(1, 16, 49, 47); await dayCard(d.label.replace('Dec', 'December').replace('Jan', 'January').replace('Mar', 'March').replace('Apr', 'April').replace('Jun', 'June').replace('Jul', 'July').replace('Aug', 'August'), [sub, ...wake, ...lines], 'dark'); this.ending = false; UI.refresh();
     if (S.flags.party === S.day) { this.rain(70); sfx('win'); }
   }
 
@@ -264,8 +264,8 @@ export class Valley extends Phaser.Scene {
 
   // ---------------------------------------------------------------- places
   async enter(into) {
-    if (this.moving || this.show) return; this.moving = true; sfx('door'); this.setMode(null); this.path = null; this.held.clear(); this.cameras.main.fadeOut(140, 16, 32, 31); await wait(160); const p = this.p; p.room = into; p.den = false;
-    if (into) Object.assign(p, { x: RX * T + 144, y: 176, dir: 'u' }); else Object.assign(p, { x: 480, y: 210, dir: 'd' }); p.vx = p.vy = 0; this.bounds(); this.placeBoss(); this.snapCam = true; this.cameras.main.fadeIn(160, 16, 32, 31); this.moving = false;
+    if (this.moving || this.show) return; this.moving = true; sfx('door'); this.setMode(null); this.path = null; this.held.clear(); this.cameras.main.fadeOut(220, 16, 32, 31); await wait(240); const p = this.p; p.room = into; p.den = false;
+    if (into) Object.assign(p, { x: RX * T + 144, y: 176, dir: 'u' }); else Object.assign(p, { x: 480, y: 210, dir: 'd' }); p.vx = p.vy = 0; this.bounds(); this.placeBoss(); this.snapCam = true; this.cameras.main.fadeIn(300, 16, 32, 31); this.moving = false;
     if (into && S.hat === 'crown' && this.bossAt === 'desk' && !S.cards.includes('royal-audience')) { await wait(400); await cut('royal-audience', 'catherine-ceo', ['That’s a crown. You’re wearing a crown. In my office.', 'Give it here. …It fits. Obviously it fits.', 'You may have it back. I’ve made my point.']); }
   }
   async sleepAsk() { const late = S.min >= 20 * 60, r = await choose('shwimp', late ? 'Bed. The good kind of box.' : 'It’s only ' + (S.min < 720 ? 'morning' : S.min < 1020 ? 'afternoon' : 'evening') + '. Sleep until tomorrow anyway?', ['Sleep until morning', 'Not yet']); if (!r) this.endDay(); }

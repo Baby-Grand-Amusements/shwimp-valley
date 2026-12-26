@@ -23,14 +23,21 @@ const nameOf = who => ({ shwimp: 'Shwimp', catherine: 'Catherine', 'catherine-ce
 // ------------------------------------------------------------------ modal plumbing
 const keys = []; // stack of key handlers
 addEventListener('keydown', e => { const h = keys.at(-1); if (h && !e.metaKey && !e.ctrlKey && h(e) !== false) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-function open(node, onKey) { stack++; root.append(node); keys.push(onKey); hud.hidden = true; let shut = false; return () => { if (shut) return; shut = true; stack--; keys.splice(keys.indexOf(onKey), 1); node.remove(); if (!stack) hud.hidden = !started; ui.closedAt = performance.now(); }; }
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const OUT = { stage: 420, day: 650, title: 600, veil: 170 }; // ms to fade away; anything else takes 240
+export const hush = on => hud.classList.toggle('away', on); // fades the HUD for a scene; closing the last window brings it back
+function leave(node) { // the keys are already released, so the fade never holds anyone up
+  if (node.contains(document.activeElement)) document.activeElement.blur(); if (calm.matches) return node.remove();
+  const ms = OUT[node.id || node.classList[0]] || 240; node.style.transition = `opacity ${ms}ms ease`; node.classList.add('leaving'); clearTimeout(node._bye); node._bye = setTimeout(() => node.remove(), ms + 30);
+}
+function open(node, onKey) { stack++; root.append(node); keys.push(onKey); hush(true); let shut = false; return () => { if (shut) return; shut = true; stack--; keys.splice(keys.indexOf(onKey), 1); root.querySelectorAll('.under').forEach(leave); leave(node); if (!stack) hush(false); ui.closedAt = performance.now(); }; }
 const isGo = e => ['Enter', ' ', 'e', 'E'].includes(e.key);
 
 // ------------------------------------------------------------------ HUD
 const hud = el('div'); hud.id = 'hud'; hud.hidden = true; let started = false;
 hud.innerHTML = `<div id="when" class="box"><b></b><span></span><div id="en" title="Energy"><i></i></div></div><div id="bag" class="box"></div><div id="quest" class="box"></div><div id="toasts" aria-live="polite"></div><button id="prompt" class="box" hidden></button><div id="dock"></div>`;
 const q = s => hud.querySelector(s); let lastBag = '', lastQ = '', lastP = '';
-export function hudOn() { started = true; hud.hidden = stack > 0; refresh(); }
+export function hudOn() { started = true; hud.hidden = false; hush(stack > 0); refresh(); }
 let newsDay = 0, newsText = ''; // some mornings have more than one thing to say, so pick once a day
 function news() { const k = S.day + '/' + !!S.flags.picnic; if (newsDay !== k) { newsDay = k; newsText = seasonNews(); } return newsText && newsText + ' '; }
 export function refresh() {
@@ -49,23 +56,26 @@ export function refresh() {
 }
 export const stopKey = label => ` &nbsp; <span data-stop>${ui.touch ? '× ' : '<kbd>Q</kbd>'}${label}</span>`;
 export function prompt(text) { if (text === lastP) return; lastP = text; q('#prompt').hidden = !text; if (text) q('#prompt').innerHTML = (ui.touch ? img('paw') + ' ' : '<kbd>E</kbd>') + text; }
-export function toast(text, ic, ms = 3600) { const t = el('div', 'toast box', (ic ? `<img class="ic" src="${ic.startsWith('src:') ? src(ic.slice(4)) : icon(ic)}" alt="">` : '') + `<span>${text}</span>`); q('#toasts').append(t); while (q('#toasts').children.length > (innerWidth < 600 ? 2 : 4)) q('#toasts').firstChild.remove(); setTimeout(() => t.remove(), ms); }
+export function toast(text, ic, ms = 3600) { const t = el('div', 'toast box', (ic ? `<img class="ic" src="${ic.startsWith('src:') ? src(ic.slice(4)) : icon(ic)}" alt="">` : '') + `<span>${text}</span>`); q('#toasts').append(t); while (q('#toasts').children.length > (innerWidth < 600 ? 2 : 4)) q('#toasts').firstChild.remove(); setTimeout(() => { t.classList.add('bye'); setTimeout(() => t.remove(), 320); }, ms); }
 
 // big letters in the middle of the sky
 export function banner(text, ms = 900) { root.querySelector('.banner')?.remove(); const b = el('div', 'banner', text); b.setAttribute('role', 'status'); root.append(b); setTimeout(() => b.remove(), ms); }
 
 // ------------------------------------------------------------------ talking
+let talkEnd = 0, lastWho; // when the last line closed, and who said it
 function talkBox(parent, who, text, opts) {
   return new Promise(res => {
-    const pic = who ? face(who) : null; const b = el('div', 'talk box' + (pic ? '' : ' plain'), (pic ? `<img class="face" src="${pic}" alt="">` : '') + `<div><div class="who">${who ? nameOf(who) : ''}</div><div class="line" role="status"></div></div>`);
-    const line = b.querySelector('.line'); let i = 0, done = false; parent.append(b);
+    const old = root.querySelectorAll('.talk'), cont = old.length && performance.now() - talkEnd < 80; old.forEach(o => o.remove()); // a new line takes over the box that is already up
+    const lead = parent._lead ?? (cont ? 0 : 190); parent._lead = 0;
+    const pic = who ? face(who) : null; const b = el('div', 'talk box' + (pic ? '' : ' plain') + (cont ? who === lastWho ? ' cont' : ' cont swap' : ''), (pic ? `<img class="face" src="${pic}" alt="">` : '') + `<div><div class="who">${who ? nameOf(who) : ''}</div><div class="line" role="status"></div></div>`);
+    const line = b.querySelector('.line'); let i = 0, done = false, over = false, iv; lastWho = who; parent.append(b);
     const finish = () => {
-      if (done) return; done = true; clearInterval(iv); line.textContent = text;
+      if (done) return; done = true; clearTimeout(t0); clearInterval(iv); line.textContent = text;
       if (opts) { const o = el('div', 'opts'); opts.forEach((t, n) => { const x = el('button', '', t); x.onclick = e => { e.stopPropagation(); end(n); }; o.append(x); }); b.lastElementChild.append(o); o.firstChild.focus(); }
       else b.append(el('span', 'more', '▼'));
     };
-    const iv = setInterval(() => { i++; line.textContent = text.slice(0, i); if (i % 3 === 1 && /\w/.test(text[i - 1] || '')) sfx('blip', who?.split('-')[0]); if (i >= text.length) finish(); }, 24);
-    const end = n => { sfx('ok'); b.remove(); res(n); };
+    const t0 = setTimeout(() => iv = setInterval(() => { i++; line.textContent = text.slice(0, i); if (i % 3 === 1 && /\w/.test(text[i - 1] || '')) sfx('blip', who?.split('-')[0]); if (i >= text.length) finish(); }, 24), lead);
+    const end = n => { if (over) return; over = true; talkEnd = performance.now(); sfx('ok'); res(n); };
     b.onclick = () => done ? !opts && end(0) : finish();
     parent._key = e => { // returns nothing: swallow
       if (e.repeat) return;
@@ -79,7 +89,12 @@ async function withLayer(cls, fn) { const l = el('div', cls); l.style.cssText +=
 export const say = (who, lines) => withLayer('', async l => { for (const t of [].concat(lines)) await talkBox(l, who, t); });
 export const choose = (who, text, opts) => withLayer('', l => talkBox(l, who, text, opts));
 export async function scene(card, who, lines, opts) {
-  const r = await withLayer('stage', async l => { l.append(Object.assign(el('img', 'pic'), { src: src(`cards/${card}.png`), alt: CARDS[card][0] })); let v; const L = [].concat(lines); for (let i = 0; i < L.length; i++) v = await talkBox(l, who, L[i], i === L.length - 1 ? opts : null); return v; });
+  const r = await withLayer('stage', async l => {
+    const last = [...root.querySelectorAll('.stage.leaving')].at(-1); l._lead = 480; // straight from one scene to the next: keep the old one up while the new picture fades in over it
+    if (last) { const same = last.dataset.card === card; clearTimeout(last._bye); last.classList.replace('leaving', 'under'); last.style.transition = ''; last._bye = setTimeout(() => last.remove(), 560); l.classList.add(same ? 'same' : 'next'); l._lead = same ? 0 : 280; }
+    l.dataset.card = card; l.append(Object.assign(el('img', 'pic'), { src: src(`cards/${card}.png`), alt: CARDS[card][0] }));
+    let v; const L = [].concat(lines); for (let i = 0; i < L.length; i++) v = await talkBox(l, who, L[i], i === L.length - 1 ? opts : null); return v;
+  });
   addCard(card); return r;
 }
 export function addCard(id) {

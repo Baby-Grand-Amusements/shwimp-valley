@@ -49,9 +49,9 @@ export const castleMethods = {
 
   // ---------------------------------------------------------------- Shwimp
   async enterDen(into) {
-    if (this.moving || this.show) return; this.moving = true; sfx('door'); this.setMode(null); this.path = null; this.held.clear(); this.cameras.main.fadeOut(140, 16, 32, 31); await new Promise(r => setTimeout(r, 160)); const p = this.p; p.room = p.den = into; p.perch = null; this.court = 0;
-    Object.assign(p, into ? { x: MID, y: 176, dir: 'u' } : { x: tileC(DOOR[0]), y: 436, dir: 'd' }); p.vx = p.vy = 0; this.bounds(); this.snapCam = true; this.cameras.main.fadeIn(160, 16, 32, 31); this.moving = false;
-    if (into && !S.flags.den) { S.flags.den = 1; await say('shwimp', ['It’s bigger on the inside. It’s also mine on the inside.', 'It needs furniture. And subjects.']); toast('Open Build in here to furnish the castle. Cats drop by when work is done.', 'cthrone', 8000); save(); }
+    if (this.moving || this.show) return; this.moving = true; sfx('door'); this.setMode(null); this.path = null; this.held.clear(); this.cameras.main.fadeOut(220, 16, 32, 31); await new Promise(r => setTimeout(r, 240)); const p = this.p; p.room = p.den = into; p.perch = null; this.court = 0;
+    Object.assign(p, into ? { x: MID, y: 176, dir: 'u' } : { x: tileC(DOOR[0]), y: 436, dir: 'd' }); p.vx = p.vy = 0; this.bounds(); this.snapCam = true; this.cameras.main.fadeIn(300, 16, 32, 31); this.moving = false;
+    if (into && !S.flags.den) { S.flags.den = 1; await new Promise(r => setTimeout(r, 320)); await say('shwimp', ['It’s bigger on the inside. It’s also mine on the inside.', 'It needs furniture. And subjects.']); toast('Open Build in here to furnish the castle. Cats drop by when work is done.', 'cthrone', 8000); save(); }
   },
   hopDown() { this.p.perch = null; this.p.idle = 0; },
   seatOf(it, i) { const s = SEATS[it.t], [dx, dy] = s.at[i]; return { it, i, x: mid(it) + dx, y: base(it) + dy, depth: base(it) + (s.front ? -1 : 1 + i) }; },
