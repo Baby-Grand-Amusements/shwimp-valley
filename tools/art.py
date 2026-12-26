@@ -430,10 +430,10 @@ rp('laptop', 14.5, 4.6, (13, 3, 3, 1), id='laptop'); rp('shelf', 5.4, 3.3, (4, 3
 rp('xtreeS', 1.7, 10.6, (1, 10, 1, 1), id='rtree'); rp('easel', 12.2, 7.1, (12, 6, 1, 1), id='easel'); rp('cushion', 3.6, 6.8, id='cushion'); rp('cushion', 15.8, 10.5)
 
 # ---------------------------------------------------------------- hand-made art (art/ folder) replaces the generated kind
-import sys, swap, market
+import sys, swap, market, cellar
 room = r.im.convert('RGB')
 if '--reference' in sys.argv: swap.reference(A, g, room)
-swap.sprites(A); swap.poses(A); market.run(A, S); swap.pictures(); g = swap.backdrop('ground', g); room = swap.backdrop('room', room); swap.cards()
+swap.sprites(A); swap.poses(A); market.run(A, S); cellar.run(A, S, ROOT); swap.pictures(); g = swap.backdrop('ground', g); room = swap.backdrop('room', room); swap.cards()
 
 # ---------------------------------------------------------------- pack
 items = sorted(A.items(), key=lambda t: (-t[1].height, -t[1].width)); W = 512; x = y = rowh = 0; pos = {}
@@ -445,7 +445,7 @@ for n, im in items: at.paste(im, pos[n])
 at.save(f'{ROOT}/atlas.png', optimize=True); g.save(f'{ROOT}/ground.png', optimize=True); room.save(f'{ROOT}/room.png', optimize=True); swap.fit(f'{swap.ART}/new/ground-spring.png', g.size).convert('RGB').save(f'{ROOT}/ground-spring.png', optimize=True); swap.hall().save(f'{ROOT}/castle.png', optimize=True)
 fr = {n: dict(frame=dict(x=pos[n][0], y=pos[n][1], w=im.width, h=im.height), rotated=False, trimmed=False, spriteSourceSize=dict(x=0, y=0, w=im.width, h=im.height), sourceSize=dict(w=im.width, h=im.height)) for n, im in A.items()}
 rowstr = lambda m: [''.join(map(str, r)) for r in m]
-json.dump(dict(atlas=dict(frames=fr, meta=dict(image='atlas.png', size=dict(w=at.width, h=at.height), scale='1')), map=dict(w=TW, h=TH, solid=rowstr(solid), kind=rowstr(kind), props=[{k: v for k, v in p.items() if v is not None} for p in props], holes=HOLES, deck=swap.DECK, keys=KEYS, room=dict(w=RW, h=RH, solid=rowstr(rsolid), props=rprops))), open(f'{ROOT}/world.json', 'w'), separators=(',', ':'))
+json.dump(dict(atlas=dict(frames=fr, meta=dict(image='atlas.png', size=dict(w=at.width, h=at.height), scale='1')), map=dict(w=TW, h=TH, solid=rowstr(solid), kind=rowstr(kind), props=[{k: v for k, v in p.items() if v is not None} for p in props], holes=HOLES, deck=swap.DECK, keys=KEYS, room=dict(w=RW, h=RH, solid=rowstr(rsolid), props=rprops), cellar=cellar.ROOMS)), open(f'{ROOT}/world.json', 'w'), separators=(',', ':'))
 print('atlas', at.size, 'frames', len(A), 'props', len(props))
 
 import snaps  # restage the scrapbook snapshots with whatever art is in now
