@@ -76,7 +76,20 @@ Walking plays 0, 1, 0, 2. Hold these positions or hats and faces will not line u
 | `reginald` | Fluffy grey knight. Outline `#2f3448`. Should look the biggest and fluffiest. | `#a9b4c6` `#8e9ab0` `#d9e1ec` `#f2a83b` |
 | `nugget` | Cream kitten, eleven weeks old. Should look the smallest. | `#ffd08a` `#f2ae58` `#fff6e0` `#6fc7a0` |
 
-All ten share one body today. Giving Reginald, Nugget and Void their own silhouettes would be a big upgrade.
+All ten share one body today. Giving Reginald, Doug and Vincent their own silhouettes would be a big upgrade.
+
+The strays were renamed after most of the art was made, so files keep the old names:
+
+| Art file name | Cat in the game |
+| --- | --- |
+| `biscuit` | Kevin |
+| `mochi` | Susan |
+| `pickles` | Denise |
+| `beans` | Professor Leonard |
+| `waffles` | Barbara |
+| `void` | Vincent |
+| `reginald` | Sir Reginald Pemberton |
+| `nugget` | Doug |
 
 ## Priority 2: landmarks
 

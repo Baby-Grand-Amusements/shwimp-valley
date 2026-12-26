@@ -18,9 +18,9 @@ export const FAVORS = {
     { ask: ['I want to catch shrimp like you do. With the good whap.', 'Do three perfect whaps and I’ll watch! I’ll try to remember them!'], doing: 'Swat 3 shrimp dead centre', ev: 'bull', goal: 3,
       done: ['I saw all of them! I remember two!', 'Watch this. I’m gonna do it. I’m gonna—', 'I got one! It’s a leaf! I’m so proud!'] }],
   mochi: [
-    { ask: ['Would you… sit with me?', 'Not to talk. Just to sit. For a bit.'], doing: 'Sit still beside Mochi for a while', near: 'sit', goal: 8, pose: 'sit', puff: 'heart',
+    { ask: ['Would you… sit with me?', 'Not to talk. Just to sit. For a bit.'], doing: 'Sit still beside Susan for a while', near: 'sit', goal: 8, pose: 'sit', puff: 'heart',
       done: ['…', 'That was the best conversation I’ve had all year.'], gift: ['card', 5] },
-    { ask: ['I’d like to say good morning to people. It’s a lot of people.', 'Could you do it for me? Three of them. Anyone.', 'Don’t say it was me. …You can say it was me.'], doing: 'Say hello to 3 others for Mochi', ev: 'chat', each: true, goal: 3,
+    { ask: ['I’d like to say good morning to people. It’s a lot of people.', 'Could you do it for me? Three of them. Anyone.', 'Don’t say it was me. …You can say it was me.'], doing: 'Say hello to 3 others for Susan', ev: 'chat', each: true, goal: 3,
       done: ['They said it back? All of them?', 'Someone waved at me just now. I waved. I think I waved.', '…could we remember this one, please?'] }],
   pickles: [
     { ask: ['Take this. Don’t look at it. It’s a sock.', 'Put it in the feast barrel, in the office. Catherine will know what it means.', 'If anyone asks, you found it.'], doing: 'Put the sock in the feast barrel at HQ', ev: 'barrel', goal: 1,
@@ -33,24 +33,24 @@ export const FAVORS = {
     { ask: ['My thesis: “Trees. Why Are They Like That.”', 'I need samples. Scratch six trees, and do show your working.'], doing: 'Scratch 6 trees for science', ev: 'tree', goal: 6,
       done: ['Six samples. All of them tree. Remarkable consistency.', 'I’m naming you co-author. In a small font, but a warm one.', 'The journal requires a photograph. Look learned.'] }],
   waffles: [
-    { ask: ['THERE IS A CAPYBARA IN THE HOT SPRING AND I HAVE NOT SAID HELLO.', 'IT IS VERY CALM OVER THERE. I AM NOT. YOU SEE THE PROBLEM.', 'CAN YOU TELL IT HELLO FOR ME.'], doing: 'Tell the capybara Waffles says hello', ev: 'capy', goal: 1,
+    { ask: ['THERE IS A CAPYBARA IN THE HOT SPRING AND I HAVE NOT SAID HELLO.', 'IT IS VERY CALM OVER THERE. I AM NOT. YOU SEE THE PROBLEM.', 'CAN YOU TELL IT HELLO FOR ME.'], doing: 'Tell the capybara Barbara says hello', ev: 'capy', goal: 1,
       done: ['IT SAID HELLO BACK? QUIETLY?', 'that’s the nicest thing nobody ever yelled at me.'], gift: ['twig', 6] },
-    { ask: ['I’M GIVING A CONCERT TONIGHT. AFTER SIX.', 'IT’S ONE SONG. IT’S ONE NOTE.', 'PLEASE COME AND STAND NEAR ME.'], doing: 'Stand by Waffles after 6 pm for the concert', near: 'sit', from: 1080, goal: 8, pose: 'purr', puff: 'note',
+    { ask: ['I’M GIVING A CONCERT TONIGHT. AFTER SIX.', 'IT’S ONE SONG. IT’S ONE NOTE.', 'PLEASE COME AND STAND NEAR ME.'], doing: 'Stand by Barbara after 6 pm for the concert', near: 'sit', from: 1080, goal: 8, pose: 'purr', puff: 'note',
       done: ['YOU STAYED FOR THE WHOLE THING.', 'THE REVIEWS ARE IN. THEY SAY “LOUD.”', 'I’M FRAMING IT.'] }],
   void: [
     { ask: ['I dropped a star. It’s small. It’s mine.', 'It fell in the Whispering Woods, northeast. It only shows after dark.', 'I would go, but I’m busy being the dark.'], doing: 'Find the star in the northeast woods after 6 pm', item: at(52, 8), from: 1080, goal: 1, found: 'Found a star. It’s lighter than you’d think.',
       done: ['Ah. Still warm.', 'I’ll put it back before anyone counts them.'], gift: ['shrimp', 6] },
-    { ask: ['I’ve held this nap alone for nine lives.', 'Lie down beside me. We’ll hold it together.'], doing: 'Nap right next to Void (Z)', near: 'nap', goal: 4, pose: 'z', puff: 'zzz',
-      done: ['You drooled on the void. The void is fine with it.', 'We should be seen like this. Once.'] }],
+    { ask: ['I’ve held this nap alone for nine lives.', 'Lie down beside me. We’ll hold it together.'], doing: 'Nap right next to Vincent (Z)', near: 'nap', goal: 4, pose: 'z', puff: 'zzz',
+      done: ['You drooled on the darkness. The darkness is fine with it.', 'We should be seen like this. Once.'] }],
   reginald: [
     { ask: ['I’m a knight without a sword. My stick has left me.', 'Bring me eight twigs, that I may choose my blade.'], doing: 'Bring Sir Reginald 8 twigs', give: { twig: 8 }, hand: 'Are those the candidates?',
       done: ['This one sings. This one smells of pine. This one is a carrot.', 'I shall take the carrot. It knew me.'], gift: ['card', 8] },
     { ask: ['A realm needs walls. Build me three pieces of fence.', 'Anywhere will do. Evil need only be able to see them.'], doing: 'Build 3 pieces of fence', ev: 'build', kind: 'fence', goal: 3,
       done: ['Magnificent. The realm is now safe from the left.', 'A portrait, then! To mark the siege that didn’t happen!'] }],
   nugget: [
-    { ask: ['I need a friend my size! Can you build a snow cat?', 'I’m gonna teach him everything I know! It’ll take one minute!'], doing: 'Build a snow cat for Nugget', ev: 'build', kind: 'snowcat', goal: 1,
+    { ask: ['I need a friend my size! Can you build a snow cat?', 'I’m gonna teach him everything I know! It’ll take one minute!'], doing: 'Build a snow cat for Doug', ev: 'build', kind: 'snowcat', goal: 1,
       done: ['His name is Gary! He’s the strong silent type!', 'He already knows how to sit! He’s a GENIUS!'], gift: ['shrimp', 5] },
-    { ask: ['I figured it out! I’m gonna be a truck NOW! Not when I’m big!', 'I need ten cardboard for the truck part. I’ll do the noises.'], doing: 'Bring Nugget 10 cardboard', give: { card: 10 }, hand: 'Is that my TRUCK?',
+    { ask: ['I figured it out! I’m gonna be a truck NOW! Not when I’m big!', 'I need ten cardboard for the truck part. I’ll do the noises.'], doing: 'Bring Doug 10 cardboard', give: { card: 10 }, hand: 'Is that my TRUCK?',
       done: ['VROOM! Beep beep!', 'I’m eleven weeks old and I have a LICENSE!', 'Take my picture! Take it while I’m going fast!'] }],
 };
 const TOTAL = 2, name = id => CATS[id].name;
