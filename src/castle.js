@@ -1,5 +1,5 @@
 // Inside the box castle: a room to furnish, a throne to sit on, and cats who drop by when work is done.
-import { S, can, spend, save } from './state.js';
+import { S, has, pay, save, clock } from './state.js';
 import { CATS, QUESTS, BY_ID, residents } from './data.js';
 import { sfx } from './audio.js';
 import { say, choose, scene as cut, toast } from './ui.js';
@@ -41,10 +41,10 @@ export const castleMethods = {
   furnish(X, y, id) {
     if (id === 'knock') {
       const it = this.denAt(X - CX, y), e = this.denSprites.get(it); if (!it) return sfx('no'); S.den.splice(S.den.indexOf(it), 1); for (const c of Object.values(this.catsOn)) if (c.task?.perch?.it === it) c.task = null; if (this.p.perch?.it === it) this.p.perch = null;
-      this.poof(e.im.x, e.im.y - 6); e.im.destroy(); e.front?.destroy(); this.denSprites.delete(it); if (!it.free) for (const [k, n] of Object.entries(BY_ID[it.t].cost)) S[k] += Math.floor(n / 2); sfx('knock'); return UI.refresh();
+      this.poof(e.im.x, e.im.y - 6); e.im.destroy(); e.front?.destroy(); this.denSprites.delete(it); if (BY_ID[it.t].rare) S.own[it.t] = (S.own[it.t] || 0) + 1; else if (!it.free) for (const [k, n] of Object.entries(BY_ID[it.t].cost)) S[k] += Math.floor(n / 2); sfx('knock'); return UI.refresh();
     }
-    const f = BY_ID[id]; if (!this.canFurnish(X, y, id)) { if (f.wall && y >= WALL) toast('That goes on the wall. Face the wall.', f.icon); return sfx('no'); } if (!can(f.cost)) { this.setMode(null); return toast('Not enough bits for another.', f.icon); }
-    spend(f.cost); const it = { t: id, x: this.denLeft(X, f.w), y: f.wall ? 0 : y }; S.den.push(it); const e = this.spawnDen(it), all = [e.im, e.front].filter(Boolean); sfx('place'); for (const im of all) im.setScale(1.2, .7); this.tweens.add({ targets: all, scaleX: 1, scaleY: 1, duration: 260, ease: 'Back.out' }); this.poof(e.im.x, e.im.y - 4); UI.refresh(); if (!can(f.cost)) this.setMode(null);
+    const f = BY_ID[id]; if (!this.canFurnish(X, y, id)) { if (f.wall && y >= WALL) toast('That goes on the wall. Face the wall.', f.icon); return sfx('no'); } if (!has(f)) { this.setMode(null); return toast('Not enough bits for another.', f.icon); }
+    pay(f); const it = { t: id, x: this.denLeft(X, f.w), y: f.wall ? 0 : y }; S.den.push(it); const e = this.spawnDen(it), all = [e.im, e.front].filter(Boolean); sfx('place'); for (const im of all) im.setScale(1.2, .7); this.tweens.add({ targets: all, scaleX: 1, scaleY: 1, duration: 260, ease: 'Back.out' }); this.poof(e.im.x, e.im.y - 4); UI.refresh(); if (!has(f)) this.setMode(null);
   },
 
   // ---------------------------------------------------------------- Shwimp
@@ -67,7 +67,7 @@ export const castleMethods = {
   denTargets(add) {
     const p = this.p; if (p.perch) { const th = p.perch.it.t === 'cthrone'; return add(p.x, p.y, th ? 'Rule' : 'Hop down', () => th ? this.rule() : this.hopDown(), 60, 20); }
     for (const it of S.den) {
-      const f = BY_ID[it.t], x = mid(it), y = f.wall ? 46 : base(it) - 5, r = 15 + f.w * 6, daily = 'd-' + it.t; if (f.wall) { add(x, y, 'Salute flag', () => say('shwimp', [pick(['It’s a sock. I salute the foot it came from.', 'Long may it dangle.'])]), 20, -4); continue; }
+      const f = BY_ID[it.t], x = mid(it), y = f.wall ? 46 : base(it) - 5, r = 15 + f.w * 6, daily = 'd-' + it.t; if (it.t === 'cuckoo') { add(x, y, 'Check the time', () => { sfx('cuckoo'); toast(`Cuckoo. It’s ${clock()}. The bird seems sure.`, 'cuckoo'); }, 20, -4); continue; } if (f.wall) { add(x, y, 'Salute flag', () => say('shwimp', [pick(['It’s a sock. I salute the foot it came from.', 'Long may it dangle.'])]), 20, -4); continue; }
       const [label, fn] = {
         cthrone: ['Sit on throne', () => this.climb(it)], ballpit: ['Dive in', () => this.climb(it)], tower: ['Climb up', () => this.climb(it)],
         blanket: ['Get toasty', () => { this.climb(it); if (this.p.perch && !S.used[daily]) { S.used[daily] = 1; S.energy = Math.min(100, S.energy + 30); this.emote(this.p, 'heart'); } }],
@@ -75,10 +75,13 @@ export const castleMethods = {
         bowl: ['Have a snack', () => { if (S.used[daily]) return toast('Licked clean. It refills by morning.', 'bowl'); S.used[daily] = 1; S.energy = 100; this.pose('purr', .8); sfx('purr'); this.emote(this.p, 'heart'); toast('Royal snack. Energy full.', 'bowl'); }],
         statue: ['Admire statue', () => say('shwimp', [pick(['A shrimp of courage. A shrimp of vision. I ate him.', 'They say if you rub it, nothing happens. Still.'])])],
         trophy: ['Polish trophy', () => { this.pose('scratch', .5); sfx('scratch'); toast(pick(['“Best Shwimp.” Engraved by Shwimp.', 'First place in a contest with one contestant.']), 'trophy'); }],
+        arcade: ['Play', () => this.playArcade(true)], gramophone: ['Play a record', () => this.pickRecord()], moonlamp: ['Admire moon', () => say('shwimp', [pick(['I always thought it would be bigger up close.', 'I howled at it. Nothing. That’s dogs, apparently.'])])],
+        tank: ['Say hi to Terrence', () => { this.emote(this.p, 'heart'); say('shwimp', [pick(['Hello, Terrence. I’m not going to eat you. I want you to know it was a decision.', 'He looked at me. I looked at him. We’re both doing great.', 'Terrence is the only shrimp I’ve ever met twice.'])]); }],
         lightpole: ['Bat the lights', () => { this.pose('scratch', .4); sfx('knock'); const im = this.denSprites.get(it).im; this.tweens.add({ targets: im, angle: 6, duration: 90, yoyo: true, repeat: 3, onComplete: () => im.setAngle(0) }); }],
       }[it.t]; add(x, y, label, fn, r, 0);
     }
   },
+  async pickRecord() { const L = ['day', 'spring', 'market', 'newyear', 'party'], r = await choose('shwimp', 'Which one? I put a tiny scratch on all of them. For flavour.', ['The daytime one', 'The spring one', 'The market one', 'The midnight one', 'The sleigh one', 'Silence']); S.flags.record = L[r] || null; sfx('scratch'); if (L[r]) for (const c of Object.values(this.catsOn)) if (c.den) this.emote(c, 'note'); save(); },
   async rule() {
     const r = await choose('shwimp', 'The throne is warm. The realm is listening.', ['Hold court', 'Make a decree', 'Hop down']); if (r === 2) return this.hopDown(); if (r === 1) return say('shwimp', [DECREES[(S.flags.decree = (S.flags.decree || 0) + 1) % DECREES.length]]);
     if (!residents(S)) return say('shwimp', ['No subjects yet. I am ruler of a chair.']); const h = S.min / 60; if (h < 7.3 || h >= 21.5) return say('shwimp', ['Everyone is asleep. A wise ruler lets them.', 'A wiser ruler joins them.']); this.callCourt();

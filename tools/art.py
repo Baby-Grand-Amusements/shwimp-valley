@@ -430,10 +430,10 @@ rp('laptop', 14.5, 4.6, (13, 3, 3, 1), id='laptop'); rp('shelf', 5.4, 3.3, (4, 3
 rp('xtreeS', 1.7, 10.6, (1, 10, 1, 1), id='rtree'); rp('easel', 12.2, 7.1, (12, 6, 1, 1), id='easel'); rp('cushion', 3.6, 6.8, id='cushion'); rp('cushion', 15.8, 10.5)
 
 # ---------------------------------------------------------------- hand-made art (art/ folder) replaces the generated kind
-import sys, swap
+import sys, swap, market
 room = r.im.convert('RGB')
 if '--reference' in sys.argv: swap.reference(A, g, room)
-swap.sprites(A); swap.poses(A); swap.pictures(); g = swap.backdrop('ground', g); room = swap.backdrop('room', room); swap.cards()
+swap.sprites(A); swap.poses(A); market.run(A, S); swap.pictures(); g = swap.backdrop('ground', g); room = swap.backdrop('room', room); swap.cards()
 
 # ---------------------------------------------------------------- pack
 items = sorted(A.items(), key=lambda t: (-t[1].height, -t[1].width)); W = 512; x = y = rowh = 0; pos = {}

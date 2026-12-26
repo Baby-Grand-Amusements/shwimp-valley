@@ -1,9 +1,10 @@
-import { S, can, dateOf, clock, pref } from './state.js';
+import { S, can, has, dateOf, clock, pref } from './state.js';
 import { BUILD, FURN, CATS, JOBS, HATS, CARDS, HOMES, QUESTS, REVIEWS, cozy, residents } from './data.js';
 import { sfx, vol, setVol } from './audio.js';
 import { homeLine, homeLevel } from './homes.js';
 import { isEve } from './newyear.js';
 import { isSpring, seasonNews, springGoal } from './spring.js';
+import { marketHud, TRAVELERS } from './market.js';
 import { openFavors, favorLine } from './favors.js';
 
 const root = document.getElementById('ui');
@@ -16,9 +17,11 @@ export function icon(f, crop) {
   const k = f + (crop || ''); if (cache[k]) return cache[k]; const r = frames[f]?.frame; if (!r) return '';
   const c = document.createElement('canvas'), [x, y, w, h] = crop || [0, 0, r.w, r.h]; c.width = w; c.height = h; c.getContext('2d').drawImage(sheet, r.x + x, r.y + y, w, h, 0, 0, w, h); return cache[k] = c.toDataURL();
 }
+// draw a sprite on some other canvas, standing on (x, y)
+export function blit(g, f, x, y, k = 1, flip) { const r = frames[f]?.frame; if (!r) return; const w = r.w * k, h = r.h * k; g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); if (flip) g.scale(-1, 1); g.drawImage(sheet, r.x, r.y, r.w, r.h, Math.round(-w / 2), Math.round(-h), w, h); g.restore(); }
 const img = (f, cls = 'ic', alt = '') => `<img class="${cls}" src="${icon(f)}" alt="${alt}">`;
 const face = who => who === 'shwimp' ? src('cards/face-shwimp.png') : who.startsWith('catherine') ? src(`cards/face-${who}.png`) : who === 'capy' ? icon('capy') : src(`cards/face-${who}.png`);
-const nameOf = who => ({ shwimp: 'Shwimp', catherine: 'Catherine', 'catherine-ceo': 'Catherine, CEO', capy: 'Capybara' })[who] || CATS[who]?.name || '';
+const nameOf = who => ({ shwimp: 'Shwimp', catherine: 'Catherine', 'catherine-ceo': 'Catherine, CEO', capy: 'Capybara' })[who] || CATS[who]?.name || TRAVELERS[who]?.name || '';
 
 // ------------------------------------------------------------------ modal plumbing
 const keys = []; // stack of key handlers
@@ -30,7 +33,7 @@ function leave(node) { // the keys are already released, so the fade never holds
   if (node.contains(document.activeElement)) document.activeElement.blur(); if (calm.matches) return node.remove();
   const ms = OUT[node.id || node.classList[0]] || 240; node.style.transition = `opacity ${ms}ms ease`; node.classList.add('leaving'); clearTimeout(node._bye); node._bye = setTimeout(() => node.remove(), ms + 30);
 }
-function open(node, onKey) { stack++; root.append(node); keys.push(onKey); hush(true); let shut = false; return () => { if (shut) return; shut = true; stack--; keys.splice(keys.indexOf(onKey), 1); root.querySelectorAll('.under').forEach(leave); leave(node); if (!stack) hush(false); ui.closedAt = performance.now(); }; }
+export function open(node, onKey) { stack++; root.append(node); keys.push(onKey); hush(true); let shut = false; return () => { if (shut) return; shut = true; stack--; keys.splice(keys.indexOf(onKey), 1); root.querySelectorAll('.under').forEach(leave); leave(node); if (!stack) hush(false); ui.closedAt = performance.now(); }; }
 const isGo = e => ['Enter', ' ', 'e', 'E'].includes(e.key);
 
 // ------------------------------------------------------------------ HUD
@@ -48,6 +51,7 @@ export function refresh() {
   const Q = QUESTS[S.q]; let h;
   if (S.flags.party === S.day) h = '<b>Merry Christmas!</b><p>Everyone is at the big tree. Catherine too. She has something behind her back.</p>';
   else if (isEve()) h = `<b>New Year’s Eve</b><p>${S.min >= 1440 ? 'It’s midnight. Send up some rockets!' : S.min < 1200 ? 'The rockets in the plaza are not to be lit before eight.' : 'Everyone’s in the plaza. Light the fuse!'}</p>`;
+  else if (!Q && marketHud() && !S.used.mk && (S.min >= 1020 || !springGoal())) h = marketHud();
   else if (!Q && springGoal()) h = springGoal();
   else if (!Q) h = `<b>Free play</b><p>${news()}${S.cards.length} of ${Object.keys(CARDS).length} scrapbook pages. No deadlines. Nap wherever.</p>`;
   else if (!S.asked) h = '<b>New idea!</b><p>Go pitch it to Catherine at ShrimpWorks HQ.</p>';
@@ -117,8 +121,8 @@ export function notebook(tab = 'build') {
     p.innerHTML = `<div class="tabs" role="tablist">${TABS.map(([k, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}<button class="x" aria-label="Close">✕</button></div><div class="body"></div>`;
     p.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; sfx('key'); draw(); }); p.querySelector('.x').onclick = shut; const b = p.querySelector('.body');
     if (tab === 'build') {
-      const den = hooks.den(), list = den ? FURN : BUILD.filter(i => S.unlock[i.need]);
-      b.innerHTML = `<h2>${den ? 'Furnish the castle' : 'Build'}</h2>` + (!den && S.flags.castle ? '<p>Castle furniture is in here too, once you’re inside the castle.</p>' : '') + (list.length ? '' : '<p>Nothing yet. Catherine has to approve your ideas first.</p>') + `<div class="grid">${list.map(i => `<button class="item" data-b="${i.id}" ${can(i.cost) ? '' : 'disabled'}><img src="${icon(i.icon)}" alt=""><span>${i.name}</span><small>${i.text}</small><span class="cost">${Object.entries(i.cost).map(([k, n]) => `<span class="${S[k] < n ? 'lack' : ''}">${img(k)} ${n}</span>`).join('')}${i.cozy ? `<span>${img('heart')} +${i.cozy}</span>` : ''}</span></button>`).join('')}${list.length ? `<button class="item" data-b="knock"><img src="${icon('shwimp_s1')}" alt=""><span>Knock it over</span><small>Removes something you built. Half refund, full satisfaction.</small></button>` : ''}</div>`;
+      const den = hooks.den(), list = (den ? FURN : BUILD).filter(i => i.rare ? S.own[i.id] > 0 : den || S.unlock[i.need]);
+      b.innerHTML = `<h2>${den ? 'Furnish the castle' : 'Build'}</h2>` + (!den && S.flags.castle ? '<p>Castle furniture is in here too, once you’re inside the castle.</p>' : '') + (list.length ? '' : '<p>Nothing yet. Catherine has to approve your ideas first.</p>') + `<div class="grid">${list.map(i => `<button class="item" data-b="${i.id}" ${has(i) ? '' : 'disabled'}><img src="${icon(i.icon)}" alt=""><span>${i.name}</span><small>${i.text}</small><span class="cost">${Object.entries(i.cost).map(([k, n]) => `<span class="${S[k] < n ? 'lack' : ''}">${img(k)} ${n}</span>`).join('')}${i.rare ? `<span>You own ${S.own[i.id]}</span>` : ''}${i.cozy ? `<span>${img('heart')} +${i.cozy}</span>` : ''}</span></button>`).join('')}${list.length ? `<button class="item" data-b="knock"><img src="${icon('shwimp_s1')}" alt=""><span>Knock it over</span><small>Removes something you built. Half refund, full satisfaction.</small></button>` : ''}</div>`;
       b.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { shut(); hooks.build(x.dataset.b); });
     } else if (tab === 'cats') {
       const ids = Object.keys(S.cats).filter(k => S.cats[k].in), boxes = S.objs.filter(o => o.t === 'box').length, open = S.flags.party === S.day ? {} : openFavors(), fl = k => favorLine(k, open);
@@ -142,6 +146,19 @@ export function notebook(tab = 'build') {
   draw();
 }
 function bigCard(k) { const v = el('div', 'veil'), [t, c] = CARDS[k]; v.innerHTML = `<div class="big box"><img src="${src(`cards/${k}.webp`)}" alt=""><b>${t}</b><p>${c}</p></div>`; const close = open(v, e => { if (isGo(e) || e.key === 'Escape') close(); }); v.onclick = close; sfx('get'); }
+
+// ------------------------------------------------------------------ night market
+export const shop = ({ who, name, line, goods, buy }) => new Promise(res => {
+  sfx('open'); const v = el('div', 'veil'), p = el('div', 'panel box shop'); v.append(p); let words = line;
+  const shut = () => { sfx('close'); close(); res(); }, L = () => [...p.querySelectorAll('.item, .x')];
+  const close = open(v, e => { const k = e.key.toLowerCase(), d = { arrowdown: 1, arrowright: 1, s: 1, d: 1, arrowup: -1, arrowleft: -1, w: -1, a: -1 }[k]; if (k === 'escape' || k === 'q') return shut(); if (d) { const a = L().filter(b => !b.disabled); return void a[(a.indexOf(document.activeElement) + d + a.length) % a.length].focus(); } if (k === 'e' && !e.repeat && document.activeElement !== document.body) return void document.activeElement.click(); if (e.key === 'Tab' || (isGo(e) && !e.repeat)) return false; });
+  v.onclick = e => { if (e.target === v) shut(); };
+  const draw = at => {
+    const G = goods(); p.innerHTML = `<div class="tabs"><span class="tt">${name}</span><button class="x" aria-label="Close">✕</button></div><div class="body"><div class="hey"><img src="${face(who)}" alt=""><p role="status">${words}</p></div><p class="purse">You have ${[['shrimp', S.shrimp], ['twig', S.twig], ['card', S.card]].map(([k, n]) => `<span>${img(k)} ${n}</span>`).join('')}</p><div class="grid">${G.map((g, i) => `<button class="item" data-i="${i}" ${g.ok ? '' : 'disabled'}><img src="${icon(g.icon)}" alt=""><span>${g.name}</span><small>${g.text}</small><span class="cost">${g.got ? g.got : Object.entries(g.cost).map(([k, n]) => `<span class="${S[k] < n ? 'lack' : ''}">${img(k)} ${n}</span>`).join('')}<small>${g.note}</small></span></button>`).join('')}</div></div>`;
+    p.querySelector('.x').onclick = shut; p.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { words = buy(G[b.dataset.i]) || words; draw(b.dataset.i); }); const b = p.querySelector(`[data-i="${at}"]:not([disabled])`) || p.querySelector('.item:not([disabled])') || p.querySelector('.x'); b.focus({ preventScroll: true });
+  };
+  draw(0);
+});
 
 // ------------------------------------------------------------------ ShwimpOS
 export function terminal() {

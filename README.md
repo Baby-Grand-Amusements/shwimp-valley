@@ -18,6 +18,8 @@ Swat shrimp out of a frozen pond, grow shrimp trees by purring at them, house st
 | **Hold court** in a castle you furnish yourself | **Stay up for New Year's Eve.** Six rockets were approved. |
 | ![The pond in spring with a wooden dock, cats fishing from it](docs/images/spring.jpg) | ![Shwimp, Catherine and eight cats around a checkered blanket](docs/images/picnic.jpg) |
 | **Nap until spring.** The snow leaves on its own. | **Host a picnic.** It counts as a meeting. |
+| ![A striped market stall at night with a turtle behind the counter and cats gathered in front](docs/images/market.jpg) | ![A retro battle screen: a large pigeon called Gerald faces Shwimp](docs/images/gerald.jpg) |
+| **Shop at the night market.** Every third evening, one odd traveler. | **Settle it with a pigeon.** Nobody gets hurt. Somebody blinks. |
 
 ## Play
 
@@ -62,6 +64,10 @@ Plain JavaScript modules and [Phaser 4](https://phaser.io), with no framework an
 | `src/favors.js` | The two favors each stray asks for |
 | `src/newyear.js` | New Year's Eve and the fireworks |
 | `src/spring.js` | The thaw, flowers, butterflies and the picnic |
+| `src/market.js` | The night market: three travelers, what they sell, what they say |
+| `src/arcade.js` | Lucky's machine: seven games, a few seconds each |
+| `src/standoff.js` | Gerald's turn-based standoff |
+| `src/handheld.js` | The 160 by 144 screen both of those run on |
 | `src/ui.js` | Menus, dialogue, the notebook, the office laptop |
 | `src/audio.js` | The synth, songs and sound effects |
 | `src/state.js` | Save data and the calendar |
