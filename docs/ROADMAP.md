@@ -46,7 +46,7 @@ Dialogue shows a blown-up sprite for the eight strays, while Shwimp and Catherin
 
 - `face-biscuit`, `face-mochi`, `face-pickles`, `face-beans`, `face-waffles`, `face-void`, `face-reginald`, `face-nugget`
 - Same bold cartoon style as the assets.shwimp.dev illustrations. Square PNG, 512x512 or larger, head filling the frame, plain pale background. Shown at 64x64.
-- Personality first: Biscuit happily empty-headed, Mochi shy, Pickles scheming, Beans smug, Waffles mid-yell, Void staring, Reginald noble, Nugget tiny and over-confident
+- Personality first: Kevin happily empty-headed, Susan shy, Denise scheming, Professor Leonard smug, Barbara mid-yell, Vincent staring, Reginald noble, Doug tiny and over-confident
 
 ### B. Shwimp in action (28x24, same positions as her other frames)
 
@@ -59,7 +59,7 @@ Dialogue shows a blown-up sprite for the eight strays, while Shwimp and Catherin
 
 ### C. Working cats (28x24)
 
-One pose per job for each of the eight strays, so you can tell at a glance what everyone is doing. If 24 sprites is a lot, start with Biscuit, Mochi and Pickles.
+One pose per job for each of the eight strays, so you can tell at a glance what everyone is doing. If 24 sprites is a lot, start with Kevin, Susan and Denise.
 
 | File | What |
 | --- | --- |
@@ -124,7 +124,7 @@ The valley leans on farm and life sims. The night market is the first step away 
 | 4 | **Under the castle:** a small dungeon of six to eight rooms made of boxes. Push crates, light lamps, find a key, meet the vacuum | Zelda | Large |
 | 5 | **Rooftop run:** a side-scrolling level across the rooftops at night, bouncing off awnings | Mario, Kirby | Medium |
 | 6 | **The odd trade:** one useless sock, traded cat by cat until it becomes something great | Zelda | Small |
-| 7 | **Bug and fish book:** things to catch by season and time of day, with Professor Beans getting facts wrong | Animal Crossing, Pokémon | Medium |
+| 7 | **Bug and fish book:** things to catch by season and time of day, with Professor Leonard getting facts wrong | Animal Crossing, Pokémon | Medium |
 
 ### Art for the night market
 

@@ -332,7 +332,7 @@ export class Valley extends Phaser.Scene {
     await cut('out-of-office', 'catherine', ['…', 'You know what? They can have that one.', 'Out of office. Come on. Let’s go see your castle.']); S.flags.eve = 1; S.tot.eve = 1; await this.endDay('eve');
   }
   async gift() {
-    if (S.flags.gifted) return say('catherine', [pick(['Snow is just the sky shedding. I respect it.', 'Nugget asked if I’m the boss of Christmas. I said yes.', 'I haven’t checked my email in nine hours. I feel tall.'])]);
+    if (S.flags.gifted) return say('catherine', [pick(['Snow is just the sky shedding. I respect it.', 'Doug asked if I’m the boss of Christmas. I said yes.', 'I haven’t checked my email in nine hours. I feel tall.'])]);
     await say('catherine', ['You did this. The food, the lights, all these ridiculous cats.', 'I got you something. It’s not a big deal. Don’t make your eyes do that.']); await cut('special-delivery', null, ['It’s a box. It’s a really good box.', 'It’s big enough for two.']);
     await say('shwimp', ['What’s in it?']); await say('catherine', ['Us, if you scoot over.']); S.flags.gifted = 1; S.shrimp += 25; save(); this.rain(120); sfx('win'); await this.credits();
   }
@@ -358,7 +358,7 @@ export class Valley extends Phaser.Scene {
     c.task = { path: [], wait: 1.5, pose: 'sit', perch: c.task?.path.length ? null : c.task?.perch }; const t = 't' + c.id, g = 'g' + c.id, lvl = () => Math.floor(s.h / 4); if (S.flags.party === S.day) return say(c.id, [{ biscuit: 'Merry Christmas! I ate a snowflake!', mochi: 'This is a lot of cats. …It’s nice, though.', pickles: 'I got everyone the same gift: their own stuff back.', beans: 'I have been invited to a gala at last.', waffles: 'MERRY CHRISTMAS. I SAID IT TO THE MOON TOO.', void: 'The longest nights are behind us. I’ll miss them.', reginald: 'To the lady of the valley! Long may she nap.', nugget: 'Did you know Christmas is ALL DAY?' }[c.id]]);
     if (s.hungry) { if (S.shrimp && !await choose(c.id, 'There was no breakfast. I’m not mad. I’m a cat. So I’m mad.', ['Hand over a shrimp', 'Slowly back away'])) { S.shrimp--; s.hungry = 0; s.h = Math.min(20, s.h + 1); this.emote(c, 'heart'); UI.refresh(); } return; }
     this.fav('chat', c.id); if (!S.used[t]) { S.used[t] = 1; s.h = Math.min(20, s.h + 2); this.emote(c, 'heart'); } if (await this.favTalk(c)) return;
-    if (lvl() >= 5 && !s.g5) { s.g5 = 1; await say(c.id, D.h5); sfx('gold'); if (D.hat) { S.hats.push(D.hat); toast(`New hat: ${HATS[D.hat][0]}!`, 'hat_' + D.hat, 6000); } else { this.gain('shrimp', 12, c.x, c.y); toast('Nugget gave you a golden shrimp. Worth twelve, or everything.', 'gshrimp', 6000); } return save(); }
+    if (lvl() >= 5 && !s.g5) { s.g5 = 1; await say(c.id, D.h5); sfx('gold'); if (D.hat) { S.hats.push(D.hat); toast(`New hat: ${HATS[D.hat][0]}!`, 'hat_' + D.hat, 6000); } else { this.gain('shrimp', 12, c.x, c.y); toast('Doug gave you a golden shrimp. Worth twelve, or everything.', 'gshrimp', 6000); } return save(); }
     if (lvl() >= 3 && !s.g3) { s.g3 = 1; await say(c.id, D.h3); return this.gain('card', 3, c.x, c.y); }
     const eve = this.eveLine(c) || this.marketLine(c) || this.springLine(c); if (eve) return say(c.id, [eve]);
     if (await this.homeTalk(c)) return;

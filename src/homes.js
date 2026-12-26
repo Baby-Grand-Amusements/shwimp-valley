@@ -19,7 +19,7 @@ const WORDS = {
     d2: 'I OPENED THE WINDOW AND SAID GOOD MORNING. THE POND SAID IT TOO.', d3: 'A CHIMNEY. IT IS A MEGAPHONE FOR HOUSES.' },
   void: { 2: ['I would like a window. The night should be able to check on me.'], 3: ['I have slept at the bottom of the dark. I am curious about the top.', 'Also there is a draught.'],
     d2: 'I looked out. Something looked in. We nodded.', d3: 'Smoke rises from my home. The village will talk. Good.' },
-  reginald: { 2: ['A knight’s quarters ought to fly a banner.', 'At present it flies nothing. It merely sits.'], 3: ['Every Floof is born in a tower.', 'It was a laundry basket on a washing machine. But it was high up.'],
+  reginald: { 2: ['A knight’s quarters ought to fly a banner.', 'At present it flies nothing. It merely sits.'], 3: ['Every Pemberton is born in a tower.', 'It was a laundry basket on a washing machine. But it was high up.'],
     d2: 'Behold, my colours! Red! I had not chosen a colour. Red is correct.', d3: 'A keep! With a hearth! I shall defend it lying down.' },
   nugget: { 2: ['My box should have a flag! Trucks have flags!', 'Some trucks! The best trucks!'], 3: ['I’m almost TWELVE weeks old. I need my own floor.', 'I already told everyone there’s a party upstairs.'],
     d2: 'A FLAG! Now it’s a truck that’s parked!', d3: 'I have an UPSTAIRS! I’m gonna fall down it SO many times!' },
