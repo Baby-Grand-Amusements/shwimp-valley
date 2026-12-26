@@ -32,8 +32,8 @@ export const TRAVELERS = {
 };
 const ORDER = Object.keys(TRAVELERS);
 const GOSSIP = {
-  biscuit: 'Biscuit waves at his reflection in the pond. He thinks it’s a neighbour. He thinks the neighbour is lovely.', mochi: 'Mochi has been humming the same song all week. It’s about you. It’s very short.', pickles: 'Pickles has your left sock. You don’t wear socks. That’s what worries me.', beans: 'Professor Beans reads to the sprouts at night. He does the voices.',
-  waffles: 'Waffles practises whispering behind the big rocks. I could hear it from the city.', void: 'Void sits outside Nugget’s box until the kitten’s asleep. Then vanishes. You’ll deny you know this.', reginald: 'Sir Reginald told a pine tree he’s afraid of the wind. The pine tree told me.', nugget: 'Nugget tells everyone you’re an aunt. Then asks what an aunt is.',
+  biscuit: 'Kevin waves at his reflection in the pond. He thinks it’s a neighbour. He thinks the neighbour is lovely.', mochi: 'Susan has been humming the same song all week. It’s about you. It’s very short.', pickles: 'Denise has your left sock. You don’t wear socks. That’s what worries me.', beans: 'Professor Leonard reads to the sprouts at night. He does the voices.',
+  waffles: 'Barbara practises whispering behind the big rocks. I could hear it from the city.', void: 'Vincent sits outside Doug’s box until the kitten’s asleep. Then vanishes. You’ll deny you know this.', reginald: 'Sir Reginald told a pine tree he’s afraid of the wind. The pine tree told me.', nugget: 'Doug tells everyone you’re an aunt. Then asks what an aunt is.',
 };
 const WORDS = {
   biscuit: 'I bought a leaf! It was free! I tipped!', mochi: '…the lanterns are nice. I’m standing under the quiet one.', pickles: 'I sold him his own hat. Beautiful evening.', beans: 'I am conducting a price survey. The price of everything is “shrimp.”',
