@@ -39,10 +39,10 @@ export const newYearMethods = {
     if (await choose('shwimp', 'Everyone’s here. I have a match. I don’t know who gave me a match.', ['Light the fuse', 'Not yet'])) return; await this.startShow();
   },
   async startShow() {
-    if (this.moving) return; this.moving = true; this.stop(); this.path = null; this.held.clear(); const cam = this.cameras.main, p = this.p, P = this.pad; cam.fadeOut(260, 16, 28, 60); await wait(300);
+    if (this.moving) return; this.moving = true; this.stop(); this.path = null; this.held.clear(); const cam = this.cameras.main, p = this.p, P = this.pad; UI.hush(true); cam.fadeOut(450, 16, 28, 60); await wait(480);
     S.min = 1435; this.show = { t: 0, phase: 'wait', n: 6, next: 0, mine: 0, cool: 0 }; Object.assign(p, { x: P.x, y: P.y + 26, vx: 0, vy: 0, dir: 'u', moving: false });
     const L = Object.values(this.catsOn).filter(c => !c.visitor); L.forEach((c, i) => { const a = Math.PI * (.04 + .92 * (L.length > 1 ? i / (L.length - 1) : .5)); Object.assign(c, { x: P.x + Math.cos(a) * 64, y: P.y + 24 + Math.sin(a) * 34, den: false, inBox: false, hold: false, seat: null, dir: 'u', task: { path: [], wait: 1e9, pose: 'u0' } }); });
-    this.placeBoss(); UI.refresh(); cam.fadeIn(300, 16, 28, 60); this.moving = false; await wait(500);
+    this.placeBoss(); UI.refresh(); cam.fadeIn(600, 16, 28, 60); this.moving = false; await wait(750);
     await say('catherine', ['I approved six rockets.', 'Shwimp. That is not six.']); await say('shwimp', ['It’s six. Of boxes.']); sfx('scratch'); this.show.phase = 'count'; this.show.t = 0;
   },
   showTick(dt) {

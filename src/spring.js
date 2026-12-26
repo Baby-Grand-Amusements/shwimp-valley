@@ -80,11 +80,11 @@ export const springMethods = {
     if (await choose('catherine', 'That’s everything. I’ve cancelled the rest of the day. Shall we?', ['Start the picnic', 'Not yet'])) return true; await this.startPicnic(); return true;
   },
   async startPicnic() {
-    if (this.moving) return; this.moving = true; this.stop(); this.path = null; this.held.clear(); const cam = this.cameras.main, p = this.p; cam.fadeOut(260, 16, 49, 47); await wait(300);
+    if (this.moving) return; this.moving = true; this.stop(); this.path = null; this.held.clear(); const cam = this.cameras.main, p = this.p; UI.hush(true); cam.fadeOut(450, 16, 49, 47); await wait(480);
     S.min = Math.max(S.min, 750); this.picnic = hosting = true; Object.assign(p, { room: false, den: false, perch: null, hidden: false, x: RUG.x, y: RUG.y + 30, vx: 0, vy: 0, dir: 'u', pose: 'sit', lock: 1e9 }); this.bounds(); this.layRug();
     const L = Object.values(this.catsOn).filter(c => !c.visitor); const n = L.length + L.length % 2; // seats around the blanket, minus Catherine’s in the middle and a gap for Shwimp
     L.forEach((c, i) => { const a = Math.PI * (.68 + 1.64 * (i < n / 2 ? i : i + 1) / n); Object.assign(c, { x: RUG.x + Math.cos(a) * 50, y: RUG.y + 6 + Math.sin(a) * 30, den: false, inBox: false, hold: false, seat: null, dir: 'd', task: { path: [], wait: 1e9, pose: pick(['sit', 'purr', 'sit']) } }); });
-    this.placeBoss(); UI.refresh(); cam.fadeIn(300, 16, 49, 47); this.moving = false; await wait(1100);
+    this.placeBoss(); UI.refresh(); cam.fadeIn(600, 16, 49, 47); this.moving = false; await wait(1100);
     await say('catherine', ['Welcome to the quarterly outdoor meeting.', 'First item: nothing. Second item: lunch.']); for (const c of [...L].sort(() => Math.random() - .5).slice(0, 3)) { this.emote(c, 'heart'); sfx('meow', c.id); await say(c.id, [FEAST[c.id]]); }
     await say('shwimp', ['I ate a whole feast by myself once.', 'This is better. Don’t tell the feast.']); await cut('snap-picnic', 'catherine', ['Let the minutes show that everyone was warm.', 'Meeting adjourned. Nobody move.']);
     S.shrimp = Math.max(0, S.shrimp - SHRIMP); S.flags.picnic = S.day; for (const c of Object.values(S.cats)) if (c.in) c.h = Math.min(20, c.h + 1); if (!S.hats.includes('flower')) S.hats.push('flower'); this.picnic = hosting = false; Object.assign(p, { pose: null, lock: 0 }); L.forEach(c => { if (c.task) c.task.wait = rnd(6, 26); }); this.cheer(1.5); sfx('win'); toast(`New hat: ${HATS.flower[0]}! It’s under Hats (H).`, 'hat_flower', 7000); UI.refresh(); save();
