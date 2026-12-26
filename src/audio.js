@@ -19,6 +19,8 @@ const SONGS = {
     mel: 'G4 E5 D5 C5 G4:3 G4:.5 G4:.5 G4 E5 D5 C5 A4:4 A4 F5 E5 D5 B4:4 G5 G5 F5 D5 E5:4 G4 E5 D5 C5 G4:4 G4 E5 D5 C5 A4:4 A4 F5 E5 D5 G5 G5 G5 G5 A5 G5 F5 D5 C5:2 G5:2 E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5:1.5 D5:.5 E5:4 F5 F5 F5:1.5 F5:.5 F5 E5 E5 E5:.5 E5:.5 E5 D5 D5 E5 D5:2 G5:2 E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5:1.5 D5:.5 E5:4 F5 F5 F5:1.5 F5:.5 F5 E5 E5 E5:.5 E5:.5 G5 G5 F5 D5 C5:4' },
   spring: { bpm: 112, bar: 4, pick: 1, lead: 'soft', hat: 1, chords: 'C C C C F G C G C C F G C F G C',
     mel: 'C5 E5 E5 E5 D5:.5 C5:.5 G5:3 G5:.5 F5:.5 E5 E5 E5 D5:.5 C5:.5 G5:3 G5:.5 F5:.5 E5 F5:.5 G5:.5 F5 E5 D5:2 B4 G4 C5 E5 E5 D5:.5 C5:.5 D5:3 C5 E5 E5 E5 D5:.5 C5:.5 G5:3 G5:.5 F5:.5 A5 G5:.5 F5:.5 G5 E5 D5:2 B4 G4 E5 F5:.5 G5:.5 F5:.5 E5:.5 D5 A4 C5:.5 D5:.5 E5 F5 E5 D5:.5 C5:.5 D5 B4 C5:3' },
+  market: { bpm: 126, bar: 3, lead: 'soft', chords: 'Am Am E E Am Dm E Am C G Am E Dm Am E Am',
+    mel: 'E5:1.5 D5:.5 C5 A4 C5 E5 D5:1.5 C5:.5 B4 G#4 B4 E4 A4:1.5 B4:.5 C5 D5 F5 A5 G#5 E5 D5 C5 A4:2 G5:1.5 E5:.5 C5 B4 D5 G5 A5:1.5 G5:.5 E5 E5 D5 B4 F5:1.5 E5:.5 D5 E5 C5 A4 B4 G#4 B4 A4:3' },
   newyear: { bpm: 104, bar: 4, pick: 1, lead: 'bell', hat: 1, chords: 'C G C F C G F C C G C F C G F C',
     mel: 'G4 C5:1.5 C5:.5 C5 E5 D5:1.5 C5:.5 D5 E5 C5:1.5 C5:.5 E5 G5 A5:3 A5 G5:1.5 E5:.5 E5 C5 D5:1.5 C5:.5 D5 E5:.5 D5:.5 C5:1.5 A4:.5 A4 G4 C5:3 A5 G5:1.5 E5:.5 E5 C5 D5:1.5 C5:.5 D5 A5 G5:1.5 E5:.5 E5 G5 A5:3 A5 G5:1.5 E5:.5 E5 C5 D5:1.5 C5:.5 D5 E5:.5 D5:.5 C5:1.5 A4:.5 A4 G4 C5:4' },
 };
@@ -83,7 +85,7 @@ function meow(p = 1, len = .42) {
   for (const [f, lo, hi] of [[f1, 500, 1100], [f2, 1500, 2300]]) { f.type = 'bandpass'; f.Q.value = 5; f.frequency.setValueAtTime(lo * p, t); f.frequency.linearRampToValueAtTime(hi * p, t + len * .4); f.frequency.linearRampToValueAtTime(lo * p, t + len); o.connect(f); f.connect(a); }
   a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(.55, t + .05); a.gain.setValueAtTime(.5, t + len * .6); a.gain.exponentialRampToValueAtTime(.001, t + len); a.connect(sfxBus); o.start(t); o.stop(t + len + .05);
 }
-export const PITCH = { shwimp: 1.12, catherine: .82, biscuit: .95, mochi: 1.45, pickles: 1.2, beans: .72, waffles: 1.05, void: .6, reginald: .66, nugget: 1.75, capy: .4 };
+export const PITCH = { shwimp: 1.12, catherine: .82, biscuit: .95, mochi: 1.45, pickles: 1.2, beans: .72, waffles: 1.05, void: .6, reginald: .66, nugget: 1.75, capy: .4, lucky: .9, gerald: 1.6, marge: .45 };
 export function sfx(n, x) {
   if (!ac || ac.state !== 'running') return; const t = ac.currentTime;
   ({
@@ -102,6 +104,7 @@ export function sfx(n, x) {
     sleep: () => [784, 659, 523, 392].forEach((f, i) => tone(f, t + i * .16, .4, 'sine', .18)), morning: () => [392, 523, 659, 784].forEach((f, i) => tone(f, t + i * .12, .4, 'triangle', .2)),
     launch: () => tone(420 + Math.random() * 160, t, .55, 'sine', .07, sfxBus, 1500 + Math.random() * 500),
     bang: () => { tone(110, t, .28, 'sine', .5, sfxBus, 38); hiss(t, .32, .28, 700, sfxBus, 'lowpass'); for (let i = 0; i < 6; i++) hiss(t + .18 + Math.random() * .5, .03, .05, 5000); },
+    cuckoo: () => { tone(784, t, .16, 'sine', .25); tone(622, t + .22, .26, 'sine', .25); },
     key: () => { tone(1400, t, .02, 'pulse', .05); hiss(t, .025, .12, 3000); },
   })[n]?.();
 }

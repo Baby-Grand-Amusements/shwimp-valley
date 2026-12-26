@@ -3,7 +3,7 @@ export const fresh = () => ({
   v: 1, day: 1, min: 420, energy: 100, shrimp: 0, twig: 0, card: 0,
   tot: { fish: 0, harvest: 0, twig: 0, card: 0, naps: 0, boops: 0, gold: 0, eaten: 0, steps: 0 },
   q: 0, asked: false, unlock: {}, flags: {}, objs: [], cats: {}, hats: [], hat: null, cards: [], keys: [], items: [],
-  used: {}, mail: false, cat: { gifts: 0, bother: 0, last: 0 }, favors: {}, x: 384, y: 262, visitor: null,
+  used: {}, mail: false, cat: { gifts: 0, bother: 0, last: 0 }, favors: {}, own: {}, trav: {}, x: 384, y: 262, visitor: null,
 });
 export let S = fresh();
 let ok = true;
@@ -16,6 +16,9 @@ export const pref = {
   set(k, v) { try { localStorage.setItem('sv-' + k, JSON.stringify(v)); } catch { /* fine */ } },
 };
 export const can = cost => Object.entries(cost).every(([k, v]) => S[k] >= v);
+// a buildable is either paid for with bits, or a one-off from the night market that you own a number of
+export const has = b => b.rare ? (S.own[b.id] || 0) > 0 : can(b.cost);
+export const pay = b => { if (b.rare) S.own[b.id]--; else spend(b.cost); };
 export const spend = cost => Object.entries(cost).forEach(([k, v]) => { S[k] -= v; });
 export function dateOf(day = S.day) {
   const d = 17 + day;
