@@ -1,0 +1,23 @@
+{
+  "name": "shwimp-valley",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A cozy retro shrimp-farming cat colony sim starring Shwimp.",
+  "homepage": "https://shwimp.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dills122/shwimp-valley.git"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "art": "python3 tools/art.py",
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
